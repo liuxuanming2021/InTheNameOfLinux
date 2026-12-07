@@ -230,13 +230,13 @@
     <article class="chapter reveal">
       <div class="chapter-head">
         <span class="chapter-no">01</span>
-        <h2 class="chapter-title">26.11.6 更新亮点</h2>
+        <h2 class="chapter-title">26.11.10 更新亮点</h2>
       </div>
 
       <p class="chapter-lede">
-        本版三件事：<strong>非法 NBT 从「事后扫描」升级为「全链路拦截」</strong>、
+        最近几个版本围绕三件事：<strong>非法 NBT 从「事后扫描」升级为「全链路拦截」</strong>、
         <strong>封禁页改为登录前抢先拦截</strong>、
-        以及 <strong>DuelArena 双 OP 决斗豁免</strong>。
+        以及 <strong>插件联动稳定性修复</strong>——26.11.10 起，队伍、头衔、假人、经济这些联动不再看运气。
       </p>
 
       <div class="zigzag">
@@ -296,25 +296,26 @@
 
       <div class="zigzag" style="margin-top: 34px;">
         <div class="zz-text">
-          <h4>⚔ DuelArena 双 OP 决斗豁免</h4>
+          <h4>🔌 插件联动稳定性修复</h4>
           <p>
-            两个 OP 打剑技 PVP 时，硬性清理会把双方装备清空，打起来毫无意义。
-            现在改成<strong>「不清，但摊开说」</strong>。
+            以前队伍信息偶尔显示「未知（联动未绑定）」——原因是插件之间<strong>用错了类加载器</strong>，
+            加上联动探测<strong>跑得比对方插件启用还早</strong>。26.11.10 把这两个坑都填了。
           </p>
           <ul>
-            <li>双方都是 OP 且正在对局 → 不清理非法 NBT</li>
-            <li>每 30 秒互相提醒对方持有的非法物品与原因</li>
-            <li>决斗结束立即恢复正常清理</li>
-            <li>OP 打普通玩家 → 不豁免</li>
+            <li>跨插件反射全部改用<strong>目标插件自己的类加载器</strong></li>
+            <li>联动探测增加<strong>晚绑定重试</strong>：对方启用后再接一次</li>
+            <li>LinuxTeam / LinuxTitle / LinuxTAB / FakePlayerPlugin / LinuxSpawn / PlaceholderAPI 逐个核对</li>
+            <li>启动日志直接写清楚：<code>[联动] 已接上 LinuxTeam v26.11.8 —— 封禁/举报信息会附带所属队伍</code></li>
           </ul>
         </div>
         <div class="zz-panel">
-          <div class="panel-title">豁免边界</div>
+          <div class="panel-title">怎么确认接上了</div>
           <ul>
-            <li>配置名单玩家：全路径放行，不清理也不提醒</li>
-            <li>豁免玩家丢出的物品：不会被吞掉</li>
-            <li>竞技场里的普通玩家：照常拦截</li>
+            <li><code>/linux plugins</code> 里对应插件显示「已接上」</li>
+            <li>封禁或举报时，提示里会多出「所属队伍」一行</li>
+            <li>假人管理可直接用 <code>/fp gui</code>（装了 LinuxChestGUI）</li>
           </ul>
+          <p style="margin-top: 12px;">双 OP 决斗豁免（DuelArena）照旧，见「核心功能」一章。</p>
         </div>
       </div>
     </article>
