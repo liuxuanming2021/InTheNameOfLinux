@@ -166,7 +166,7 @@
 
 <section class="page-hero">
   <div class="container">
-    <span class="plug-hero-ver">26.12.12</span>
+    <span class="plug-hero-ver">26.12.16</span>
     <h1>FakePlayerPlugin 帮助中心</h1>
     <p>命令详解、假人管理与常见问题</p>
   </div>
@@ -266,7 +266,7 @@
             <tr><th>规则</th><th>说明</th></tr>
           </thead>
           <tbody>
-            <tr><td>长度 ≤ 16</td><td>1.12.2 协议硬上限，超了会让同世界玩家客户端解码失败掉线</td></tr>
+            <tr><td>长度 ≤ 16</td><td>Minecraft 协议对玩家名的硬上限（16 字符），超了会让同世界玩家客户端解码失败掉线</td></tr>
             <tr><td>只用 <code>A-Z a-z 0-9 _</code></td><td>不能有空格、点、颜色码</td></tr>
             <tr><td>不区分大小写查重</td><td><code>FP_Steve</code> 和 <code>FP_steve</code> 视为同一个</td></tr>
             <tr><td>不能是真实玩家名</td><td>读服务器本地玩家名册判断；读不出来时<strong>拒绝创建</strong>（宁可不让建，也不占真人名字）</td></tr>
@@ -652,7 +652,7 @@
          这是水流、红石、作物、熔炉、刷怪塔能运转的唯一前提。</p>
 
       <h3>为什么以前不行</h3>
-      <p>反编译 1.12.2 服务端可以看到：区块 tick 循环
+      <p>看原版的区块 tick 循环就知道：
          <code>WorldServer.j()</code> 遍历的是
          <code>PlayerChunkMap.b()</code>，而它只包含<strong>被玩家占用的区块</strong>。
          插件手动 <code>loadChunk()</code> 加载的区块永远进不了这张表，
@@ -750,7 +750,7 @@ TPS：19.89 / 19.77 / 19.92，日志无刷怪相关异常 ✔</code></pre>
     <div class="footer-brand">FakePlayerPlugin 帮助</div>
     <p>在服务器里放置不会掉线的"假玩家"</p>
     <p style="margin-top: 16px; font-size: 13px;">
-      v26.12.12 · Minecraft 1.12.2 · Made with ♥ by Linux582021
+      v26.12.16 · Minecraft 1.21.11 · Made with ♥ by Linux582021
     </p>
     <p style="margin-top: 12px;">
 <a href="index.html">← 插件列表</a>
