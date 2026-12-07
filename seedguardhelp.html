@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>帮助 · LinuxSpawn</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css?v=20261101c">
+    <link rel="stylesheet" href="liquid-glass.css?v=20261101c">
+</head>
+<body class="pure-white">
+
+<!-- ===== 液态玻璃折射滤镜（被 liquid-glass.css 的 backdrop-filter 引用） =====
+     这是"玻璃的厚度场"：把背景按边缘梯度掰弯，
+     让它像透过一块有弧边的玻璃，而不是糊了一层白膜。 -->
+<svg class="lw-glass-defs" aria-hidden="true" focusable="false"
+     width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+        <filter id="lw-glass" x="0" y="0" width="100%" height="100%"
+                    color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="soft"/>
+            <feOffset in="soft" dx="8" dy="0" result="sxp"/>
+            <feOffset in="soft" dx="-8" dy="0" result="sxn"/>
+            <feComposite in="sxp" in2="sxn" operator="arithmetic"
+                         k1="0" k2="-2.5" k3="2.5" k4="0.5" result="gx"/>
+            <feOffset in="soft" dx="0" dy="8" result="syp"/>
+            <feOffset in="soft" dx="0" dy="-8" result="syn"/>
+            <feComposite in="syp" in2="syn" operator="arithmetic"
+                         k1="0" k2="-2.5" k3="2.5" k4="0.5" result="gy"/>
+            <feColorMatrix in="gx" type="matrix"
+                           values="0 0 0 1 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" result="mx"/>
+            <feColorMatrix in="gy" type="matrix"
+                           values="0 0 0 0 0  0 0 0 1 0  0 0 0 0 0  0 0 0 0 1" result="my"/>
+            <feComposite in="mx" in2="my" operator="arithmetic"
+                         k1="0" k2="1" k3="1" k4="0" result="base_map"/>
+            <feComponentTransfer in="base_map" result="map">
+                <feFuncR type="linear" slope="1.05" intercept="-0.025"/>
+                <feFuncG type="linear" slope="1.05" intercept="-0.025"/>
+            </feComponentTransfer>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="40"
+                               xChannelSelector="R" yChannelSelector="G" result="dispR"/>
+            <feColorMatrix in="dispR" type="matrix"
+                           values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyR"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="50"
+                               xChannelSelector="R" yChannelSelector="G" result="dispG"/>
+            <feColorMatrix in="dispG" type="matrix"
+                           values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyG"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="60"
+                               xChannelSelector="R" yChannelSelector="G" result="dispB"/>
+            <feColorMatrix in="dispB" type="matrix"
+                           values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="onlyB"/>
+            <feBlend in="onlyR" in2="onlyG" mode="screen" result="rg"/>
+            <feBlend in="rg" in2="onlyB" mode="screen"/>
+        </filter>
+        <filter id="lw-glass-thick" x="0" y="0" width="100%" height="100%"
+                    color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="soft"/>
+            <feOffset in="soft" dx="8" dy="0" result="sxp"/>
+            <feOffset in="soft" dx="-8" dy="0" result="sxn"/>
+            <feComposite in="sxp" in2="sxn" operator="arithmetic"
+                         k1="0" k2="-2.5" k3="2.5" k4="0.5" result="gx"/>
+            <feOffset in="soft" dx="0" dy="8" result="syp"/>
+            <feOffset in="soft" dx="0" dy="-8" result="syn"/>
+            <feComposite in="syp" in2="syn" operator="arithmetic"
+                         k1="0" k2="-2.5" k3="2.5" k4="0.5" result="gy"/>
+            <feColorMatrix in="gx" type="matrix"
+                           values="0 0 0 1 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" result="mx"/>
+            <feColorMatrix in="gy" type="matrix"
+                           values="0 0 0 0 0  0 0 0 1 0  0 0 0 0 0  0 0 0 0 1" result="my"/>
+            <feComposite in="mx" in2="my" operator="arithmetic"
+                         k1="0" k2="1" k3="1" k4="0" result="base_map"/>
+            <feComponentTransfer in="base_map" result="map">
+                <feFuncR type="linear" slope="1.05" intercept="-0.025"/>
+                <feFuncG type="linear" slope="1.05" intercept="-0.025"/>
+            </feComponentTransfer>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="48"
+                               xChannelSelector="R" yChannelSelector="G" result="dispR"/>
+            <feColorMatrix in="dispR" type="matrix"
+                           values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyR"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="60"
+                               xChannelSelector="R" yChannelSelector="G" result="dispG"/>
+            <feColorMatrix in="dispG" type="matrix"
+                           values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyG"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="72"
+                               xChannelSelector="R" yChannelSelector="G" result="dispB"/>
+            <feColorMatrix in="dispB" type="matrix"
+                           values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="onlyB"/>
+            <feBlend in="onlyR" in2="onlyG" mode="screen" result="rg"/>
+            <feBlend in="rg" in2="onlyB" mode="screen"/>
+        </filter>
+        <filter id="lw-glass-thin" x="0" y="0" width="100%" height="100%"
+                    color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="soft"/>
+            <feOffset in="soft" dx="8" dy="0" result="sxp"/>
+            <feOffset in="soft" dx="-8" dy="0" result="sxn"/>
+            <feComposite in="sxp" in2="sxn" operator="arithmetic"
+                         k1="0" k2="-2.5" k3="2.5" k4="0.5" result="gx"/>
+            <feOffset in="soft" dx="0" dy="8" result="syp"/>
+            <feOffset in="soft" dx="0" dy="-8" result="syn"/>
+            <feComposite in="syp" in2="syn" operator="arithmetic"
+                         k1="0" k2="-2.5" k3="2.5" k4="0.5" result="gy"/>
+            <feColorMatrix in="gx" type="matrix"
+                           values="0 0 0 1 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" result="mx"/>
+            <feColorMatrix in="gy" type="matrix"
+                           values="0 0 0 0 0  0 0 0 1 0  0 0 0 0 0  0 0 0 0 1" result="my"/>
+            <feComposite in="mx" in2="my" operator="arithmetic"
+                         k1="0" k2="1" k3="1" k4="0" result="base_map"/>
+            <feComponentTransfer in="base_map" result="map">
+                <feFuncR type="linear" slope="1.05" intercept="-0.025"/>
+                <feFuncG type="linear" slope="1.05" intercept="-0.025"/>
+            </feComponentTransfer>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="16"
+                               xChannelSelector="R" yChannelSelector="G" result="dispR"/>
+            <feColorMatrix in="dispR" type="matrix"
+                           values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyR"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="20"
+                               xChannelSelector="R" yChannelSelector="G" result="dispG"/>
+            <feColorMatrix in="dispG" type="matrix"
+                           values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyG"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="24"
+                               xChannelSelector="R" yChannelSelector="G" result="dispB"/>
+            <feColorMatrix in="dispB" type="matrix"
+                           values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="onlyB"/>
+            <feBlend in="onlyR" in2="onlyG" mode="screen" result="rg"/>
+            <feBlend in="rg" in2="onlyB" mode="screen"/>
+        </filter>
+    </defs>
+</svg>
+
+
+<div class="bg-mobile" aria-hidden="true"></div>
+
+<nav>
+  <div class="container nav-inner">
+    <a href="index.html" class="nav-logo">
+      <span class="nav-logo-icon">L</span>
+      Linux582021 的插件
+    </a>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html#plugins">插件列表</a></li>
+      <li><a href="fakeplayer.html">FakePlayerPlugin 介绍</a></li>
+      <li><a href="linuxhelp.html" class="nav-help">综合帮助</a></li>
+      <li>
+        <a href="http://nalxer.top" target="_blank" rel="noopener noreferrer" class="nav-external">
+          <span class="nav-text">Nalxer 服务器</span>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/>
+            <line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </a>
+      </li>
+    </ul>
+
+    <button class="nav-toggle" id="navToggle" aria-label="菜单">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</nav>
+
+<section class="page-hero">
+  <div class="container">
+    <span class="plug-hero-ver">1.0.0</span>
+    <h1>SeedGuard 帮助中心</h1>
+    <p>命令、配置、审计日志与已知限制</p>
+  </div>
+</section>
+
+<div class="container content-layout no-toc">
+
+      <aside class="sidebar" id="sidebar">
+            <div class="sidebar-track">
+                <ul class="sidebar-flat">
+          <li class="sidebar-group-label" data-group="开始使用">开始使用</li>
+          <li><a href="#quickstart">快速开始</a></li>
+          <li><a href="#commands">命令详解</a></li>
+          <li class="sidebar-group-label" data-group="功能说明">功能说明</li>
+          <li><a href="#config">配置文件全键</a></li>
+          <li><a href="#log">审计日志</a></li>
+          <li class="sidebar-group-label" data-group="参考与帮助">参考与帮助</li>
+          <li><a href="#faq">常见问题</a></li>
+        </ul>
+      </div>
+    </aside>
+
+  <main class="main-content">
+
+<section class="help-section" id="quickstart">
+    <h2><span class="num">1</span>快速开始</h2>
+
+    <p>SeedGuard 的默认策略是「全都开着、全都只记录」。装上就能用，不需要先配。</p>
+
+    <h3>安装</h3>
+    <ol>
+      <li>把 <code>SeedGuard.jar</code> 放进 <code>plugins/</code>，重启服务器。</li>
+      <li>想启用封包改写与聊天打码，再把 <code>ProtocolLib-5.5.0.jar</code> 放进 <code>plugins/</code>。</li>
+      <li>进游戏执行 <code>/seedguard status</code>，确认四层都显示「开启」。</li>
+    </ol>
+
+    <div class="note">
+      <p><b>没有 ProtocolLib 也能用。</b>命令拦截、/locate 限流、客户端品牌识别都不依赖它；
+      只有 <code>packet.*</code> 那一段会显示「未启用」。</p>
+    </div>
+
+    <h3>三件最常做的事</h3>
+    <pre><code>/seedguard status                 # 看当前开关与拦截计数
+/seedguard reload                 # 改完 config.yml 后热重载
+/seedguard reset Steve            # 清掉 Steve 的 /locate 窗口计数</code></pre>
+</section>
+
+<section class="help-section" id="commands">
+    <h2><span class="num">2</span>命令详解</h2>
+
+    <table>
+      <thead><tr><th>命令</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>/seedguard status</code></td><td>四层防护开关、命令黑名单条数、限流参数、封包保护是否生效</td></tr>
+        <tr><td><code>/seedguard reload</code></td><td>重读 config.yml；语法错误会回显具体行</td></tr>
+        <tr><td><code>/seedguard reset &lt;玩家&gt;</code></td><td>清除该玩家的滑动窗口计数与结构种类记录</td></tr>
+      </tbody>
+    </table>
+
+    <h3>权限</h3>
+    <table>
+      <thead><tr><th>权限</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>seedguard.admin</code></td><td>op</td><td>使用 /seedguard 命令</td></tr>
+        <tr><td><code>seedguard.alerts</code></td><td>op</td><td>实时接收可疑行为告警</td></tr>
+        <tr><td><code>seedguard.bypass</code></td><td>op</td><td>不受命令拦截与 /locate 限流影响（给管理员自测用）</td></tr>
+      </tbody>
+    </table>
+</section>
+
+<section class="help-section" id="config">
+    <h2><span class="num">3</span>配置文件全键</h2>
+
+    <h3>种子命令（seed）</h3>
+    <table>
+      <thead><tr><th>键</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>seed.block-commands</code></td><td>true</td><td>总开关：拦不拦种子命令</td></tr>
+        <tr><td><code>seed.commands</code></td><td>[seed, minecraft:seed]</td><td>要拦的命令名，写不带斜杠的小写形式；其它插件注册的同类命令也写这里</td></tr>
+        <tr><td><code>seed.block-console</code></td><td>true</td><td>控制台/RCON 来源是否也拦（见下方已知限制）</td></tr>
+        <tr><td><code>seed.blocked-message</code></td><td>&amp;c服务器种子是机密，无法查看。</td><td>被拦时回给玩家的提示</td></tr>
+        <tr><td><code>seed.hide-from-tab</code></td><td>true</td><td>从客户端命令补全里移除被拦的命令</td></tr>
+        <tr><td><code>seed.hidden-commands</code></td><td>[]</td><td>额外要从补全里隐藏的命令（不拦执行）</td></tr>
+      </tbody>
+    </table>
+
+    <h3>结构查询限流（locate）</h3>
+    <table>
+      <thead><tr><th>键</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>locate.enabled</code></td><td>true</td><td>限流总开关</td></tr>
+        <tr><td><code>locate.window-seconds</code></td><td>60</td><td>滑动窗口长度（秒）</td></tr>
+        <tr><td><code>locate.max-per-window</code></td><td>12</td><td>窗口内最多搜几次，超了记 LOCATE-FLOOD 并拦截</td></tr>
+        <tr><td><code>locate.max-structures-per-window</code></td><td>5</td><td>窗口内最多查几种不同结构，超了记 STRUCTURE-PROBING</td></tr>
+        <tr><td><code>locate.blocked-message</code></td><td>&amp;c搜索太频繁了，稍后再试。</td><td>被拦时回给玩家的提示</td></tr>
+        <tr><td><code>locate.alert-on-probing</code></td><td>true</td><td>命中结构推演时是否实时告警管理员</td></tr>
+      </tbody>
+    </table>
+
+    <h3>客户端品牌（brand）</h3>
+    <table>
+      <thead><tr><th>键</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>brand.enabled</code></td><td>true</td><td>是否读取进服玩家的 client brand</td></tr>
+        <tr><td><code>brand.log-all</code></td><td>false</td><td>true = 记录所有品牌（排查整合包客户端时用）</td></tr>
+        <tr><td><code>brand.suspicious</code></td><td>见默认列表</td><td>可疑品牌关键字，不区分大小写包含匹配</td></tr>
+      </tbody>
+    </table>
+
+    <h3>封包级保护（packet，需要 ProtocolLib）</h3>
+    <table>
+      <thead><tr><th>键</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>packet.spoof-hashed-seed</code></td><td>true</td><td>改写 LOGIN 包里的 hashedSeed</td></tr>
+        <tr><td><code>packet.fake-hashed-seed</code></td><td>0</td><td>发给客户端的假值（任意 long）</td></tr>
+        <tr><td><code>packet.mask-chat-seeds</code></td><td>true</td><td>聊天/系统消息里「种子 + 长数字」打码成 ******</td></tr>
+      </tbody>
+    </table>
+
+    <h3>告警（alerts）</h3>
+    <table>
+      <thead><tr><th>键</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>alerts.admins</code></td><td>true</td><td>把告警推给在线且有 seedguard.alerts 的玩家</td></tr>
+        <tr><td><code>alerts.prefix</code></td><td>&amp;c[SeedGuard]</td><td>告警前缀</td></tr>
+      </tbody>
+    </table>
+</section>
+
+<section class="help-section" id="log">
+    <h2><span class="num">4</span>审计日志怎么看</h2>
+
+    <p>所有记录都在 <code>plugins/SeedGuard/violations.log</code>，一行一条，UTF-8：</p>
+    <pre><code>2026-12-06 15:02:11 [SEED-BLOCK] SeedTester @ world -2,-60,-1 | /seed
+2026-12-06 15:04:03 [LOCATE-FLOOD] SeedTester @ world 12,64,30 | 在 60 秒内搜索了 13 次
+2026-12-06 15:04:44 [STRUCTURE-PROBING] SeedTester @ world 15,65,33 | 60 秒内查了 6 种结构
+2026-12-06 15:07:20 [BRAND] SeedTester | 客户端品牌: seedcracker</code></pre>
+
+    <table>
+      <thead><tr><th>类型</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td><code>SEED-BLOCK</code></td><td>有人执行了被拦的种子命令</td></tr>
+        <tr><td><code>SEED-CONSOLE</code></td><td>控制台来源的种子命令（见已知限制）</td></tr>
+        <tr><td><code>LOCATE-FLOOD</code></td><td>窗口内 /locate 次数超限</td></tr>
+        <tr><td><code>STRUCTURE-PROBING</code></td><td>窗口内查询的结构种类过多，疑似在反推种子</td></tr>
+        <tr><td><code>BRAND</code></td><td>客户端品牌命中可疑名单</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <p><b>已知限制：</b>Paper 里控制台 / RCON 执行 <code>/seed</code> 走的是另一条命令分发路径，
+      不会触发 <code>ServerCommandEvent</code>，所以 <code>block-console</code> 与
+      <code>SEED-CONSOLE</code> 记录对 RCON 不生效。玩家路径不受影响。</p>
+    </div>
+</section>
+
+<section class="help-section" id="faq">
+    <h2><span class="num">5</span>常见问题</h2>
+
+    <h3>玩家说「/seed 没反应也没提示」</h3>
+    <p>先看 <code>/seedguard status</code> 里 <code>seed.block-commands</code> 是否开启。
+    若开了却没提示，多半被别的插件先取消了事件（比如权限插件），此时仍会记录 SEED-BLOCK。</p>
+
+    <h3>装了 ProtocolLib，封包保护还是显示未启用</h3>
+    <p>确认 ProtocolLib 版本 ≥ 5.5.0、且与 SeedGuard 在同一次启动里加载（改完 jar 必须重启，
+    <code>/reload</code> 不会重新初始化封包监听）。</p>
+
+    <h3>会误伤普通玩家吗？</h3>
+    <p>默认阈值是 60 秒 12 次 /locate、5 种结构，正常找村庄完全够用。真要放宽，
+    把 <code>max-per-window</code> 调大即可；也可以给信任的玩家 <code>seedguard.bypass</code>。</p>
+
+    <h3>能直接删掉吗？</h3>
+    <p>可以。删 jar 重启即恢复原版行为，不改世界数据、不写玩家存档。</p>
+</section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-brand">SeedGuard 帮助</div>
+    <p>把能推出种子的路都堵上</p>
+    <p style="margin-top: 16px; font-size: 13px;">
+      v1.0.0 · Minecraft 1.21.11 · Made with ♥ by Linux582021
+    </p>
+    <p style="margin-top: 12px;">
+<a href="index.html">← 插件列表</a>
+        &nbsp;·&nbsp;
+<a href="fakeplayer.html">插件介绍</a>
+        &nbsp;·&nbsp;
+<a href="linuxhelp.html">综合帮助</a>
+        &nbsp;·&nbsp;
+<a href="http://nalxer.top" target="_blank" rel="noopener noreferrer">Nalxer 服务器 → nalxer.top</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+    // 页面切换动画：进入淡入 + 离开淡出
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('page-anim');
+
+      // 从 bfcache 返回时清掉淡出状态，否则页面会是半透明的
+      window.addEventListener('pageshow', function () {
+        root.classList.remove('page-leaving');
+      });
+
+      function isInternal(a) {
+        if (!a || !a.href) return false;
+        if (a.target && a.target !== '_self') return false;
+        if (a.hasAttribute('download')) return false;
+        var h = a.getAttribute('href') || '';
+        if (h.charAt(0) === '#') return false;
+        if (a.hostname && a.hostname !== location.hostname) return false;
+        return true;
+      }
+
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a') : null;
+        if (!isInternal(a)) return;
+        if (a.pathname === location.pathname && a.hash) return;
+        e.preventDefault();
+        root.classList.add('page-leaving');
+        setTimeout(function () { location.href = a.href; }, 340);
+      }, true);
+    })();
+
+
+    // 滚动高亮：侧栏 + 本页目录
+    (function () {
+      var links = document.querySelectorAll('.sidebar a');
+      if (!links.length) return;
+
+      function activate(id) {
+        links.forEach(function (a) {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+        });
+      }
+
+      var targets = [];
+      links.forEach(function (a) {
+        var id = (a.getAttribute('href') || '').slice(1);
+        if (!id) return;
+        var el = document.getElementById(id);
+        if (el) targets.push(el);
+      });
+      if (!targets.length) return;
+
+      if (!('IntersectionObserver' in window)) {
+        activate(targets[0].id);
+        return;
+      }
+
+      var visible = {};
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          visible[en.target.id] = en.isIntersecting;
+        });
+        for (var i = 0; i < targets.length; i++) {
+          if (visible[targets[i].id]) { activate(targets[i].id); break; }
+        }
+      }, { rootMargin: '-90px 0px -70% 0px', threshold: 0 });
+
+      targets.forEach(function (t) { io.observe(t); });
+    })();
+
+    // 移动端侧栏抽屉
+    (function () {
+      var sb = document.getElementById('sidebar');
+      var tg = document.getElementById('navToggle');
+      if (!sb || !tg) return;
+
+      var bd = document.createElement('div');
+      bd.className = 'sidebar-backdrop';
+      document.body.appendChild(bd);
+
+      function close() {
+        sb.classList.remove('open');
+        bd.classList.remove('open');
+      }
+
+      tg.addEventListener('click', function (e) {
+        e.stopPropagation();
+        sb.classList.toggle('open');
+        bd.classList.toggle('open');
+      });
+
+      bd.addEventListener('click', close);
+      sb.addEventListener('click', function (e) {
+        if (e.target.tagName === 'A') close();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') close();
+      });
+      window.addEventListener('resize', function () {
+        if (window.innerWidth > 920) close();
+      });
+    })();
+
+  document.querySelectorAll('.faq-q').forEach((q) => {
+    q.addEventListener('click', () => {
+      q.parentElement.classList.toggle('open');
+    });
+  });
+
+  const sidebarLinks = document.querySelectorAll('.sidebar a');
+    // 参与滚动高亮的锚点：各章节 + 侧栏指向的其它锚点（如 #config-ref）
+    const watched = [];
+    const seen = {};
+    sidebarLinks.forEach((link) => {
+      const href = link.getAttribute('href') || '';
+      if (href.charAt(0) !== '#') return;
+      const id = href.slice(1);
+      if (seen[id]) return;
+      const el = document.getElementById(id);
+      if (el) { watched.push(el); seen[id] = true; }
+    });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        sidebarLinks.forEach((link) => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, {
+    rootMargin: '-80px 0px -60% 0px',
+    threshold: 0
+  });
+
+  watched.forEach((s) => observer.observe(s));
+
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        const offset = 80;
+        const y = target.getBoundingClientRect().top + window.pageYOffset - offset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    });
+  });
+
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+
+  if (navToggle && navLinks) {
+    navToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      navToggle.classList.toggle('active');
+      navLinks.classList.toggle('open');
+    });
+
+    navLinks.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        navToggle.classList.remove('active');
+        navLinks.classList.remove('open');
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (navLinks.classList.contains('open') &&
+          !navLinks.contains(e.target) &&
+          !navToggle.contains(e.target)) {
+        navToggle.classList.remove('active');
+        navLinks.classList.remove('open');
+      }
+    });
+  }
+</script>
+</body>
+</html>
