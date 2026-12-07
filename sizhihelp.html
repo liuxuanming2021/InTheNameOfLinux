@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>帮助 · LinuxSpawn</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css?v=20261101c">
+    <link rel="stylesheet" href="liquid-glass.css?v=20261101c">
+</head>
+<body class="pure-white">
+
+<!-- ===== 液态玻璃折射滤镜（被 liquid-glass.css 的 backdrop-filter 引用） =====
+     这是"玻璃的厚度场"：把背景按边缘梯度掰弯，
+     让它像透过一块有弧边的玻璃，而不是糊了一层白膜。 -->
+<svg class="lw-glass-defs" aria-hidden="true" focusable="false"
+     width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+        <filter id="lw-glass" x="0" y="0" width="100%" height="100%"
+                    color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="soft"/>
+            <feOffset in="soft" dx="8" dy="0" result="sxp"/>
+            <feOffset in="soft" dx="-8" dy="0" result="sxn"/>
+            <feComposite in="sxp" in2="sxn" operator="arithmetic"
+                         k1="0" k2="-2.5" k3="2.5" k4="0.5" result="gx"/>
+            <feOffset in="soft" dx="0" dy="8" result="syp"/>
+            <feOffset in="soft" dx="0" dy="-8" result="syn"/>
+            <feComposite in="syp" in2="syn" operator="arithmetic"
+                         k1="0" k2="-2.5" k3="2.5" k4="0.5" result="gy"/>
+            <feColorMatrix in="gx" type="matrix"
+                           values="0 0 0 1 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" result="mx"/>
+            <feColorMatrix in="gy" type="matrix"
+                           values="0 0 0 0 0  0 0 0 1 0  0 0 0 0 0  0 0 0 0 1" result="my"/>
+            <feComposite in="mx" in2="my" operator="arithmetic"
+                         k1="0" k2="1" k3="1" k4="0" result="base_map"/>
+            <feComponentTransfer in="base_map" result="map">
+                <feFuncR type="linear" slope="1.05" intercept="-0.025"/>
+                <feFuncG type="linear" slope="1.05" intercept="-0.025"/>
+            </feComponentTransfer>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="40"
+                               xChannelSelector="R" yChannelSelector="G" result="dispR"/>
+            <feColorMatrix in="dispR" type="matrix"
+                           values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyR"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="50"
+                               xChannelSelector="R" yChannelSelector="G" result="dispG"/>
+            <feColorMatrix in="dispG" type="matrix"
+                           values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyG"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="60"
+                               xChannelSelector="R" yChannelSelector="G" result="dispB"/>
+            <feColorMatrix in="dispB" type="matrix"
+                           values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="onlyB"/>
+            <feBlend in="onlyR" in2="onlyG" mode="screen" result="rg"/>
+            <feBlend in="rg" in2="onlyB" mode="screen"/>
+        </filter>
+        <filter id="lw-glass-thick" x="0" y="0" width="100%" height="100%"
+                    color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="soft"/>
+            <feOffset in="soft" dx="8" dy="0" result="sxp"/>
+            <feOffset in="soft" dx="-8" dy="0" result="sxn"/>
+            <feComposite in="sxp" in2="sxn" operator="arithmetic"
+                         k1="0" k2="-2.5" k3="2.5" k4="0.5" result="gx"/>
+            <feOffset in="soft" dx="0" dy="8" result="syp"/>
+            <feOffset in="soft" dx="0" dy="-8" result="syn"/>
+            <feComposite in="syp" in2="syn" operator="arithmetic"
+                         k1="0" k2="-2.5" k3="2.5" k4="0.5" result="gy"/>
+            <feColorMatrix in="gx" type="matrix"
+                           values="0 0 0 1 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" result="mx"/>
+            <feColorMatrix in="gy" type="matrix"
+                           values="0 0 0 0 0  0 0 0 1 0  0 0 0 0 0  0 0 0 0 1" result="my"/>
+            <feComposite in="mx" in2="my" operator="arithmetic"
+                         k1="0" k2="1" k3="1" k4="0" result="base_map"/>
+            <feComponentTransfer in="base_map" result="map">
+                <feFuncR type="linear" slope="1.05" intercept="-0.025"/>
+                <feFuncG type="linear" slope="1.05" intercept="-0.025"/>
+            </feComponentTransfer>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="48"
+                               xChannelSelector="R" yChannelSelector="G" result="dispR"/>
+            <feColorMatrix in="dispR" type="matrix"
+                           values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyR"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="60"
+                               xChannelSelector="R" yChannelSelector="G" result="dispG"/>
+            <feColorMatrix in="dispG" type="matrix"
+                           values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyG"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="72"
+                               xChannelSelector="R" yChannelSelector="G" result="dispB"/>
+            <feColorMatrix in="dispB" type="matrix"
+                           values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="onlyB"/>
+            <feBlend in="onlyR" in2="onlyG" mode="screen" result="rg"/>
+            <feBlend in="rg" in2="onlyB" mode="screen"/>
+        </filter>
+        <filter id="lw-glass-thin" x="0" y="0" width="100%" height="100%"
+                    color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="soft"/>
+            <feOffset in="soft" dx="8" dy="0" result="sxp"/>
+            <feOffset in="soft" dx="-8" dy="0" result="sxn"/>
+            <feComposite in="sxp" in2="sxn" operator="arithmetic"
+                         k1="0" k2="-2.5" k3="2.5" k4="0.5" result="gx"/>
+            <feOffset in="soft" dx="0" dy="8" result="syp"/>
+            <feOffset in="soft" dx="0" dy="-8" result="syn"/>
+            <feComposite in="syp" in2="syn" operator="arithmetic"
+                         k1="0" k2="-2.5" k3="2.5" k4="0.5" result="gy"/>
+            <feColorMatrix in="gx" type="matrix"
+                           values="0 0 0 1 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" result="mx"/>
+            <feColorMatrix in="gy" type="matrix"
+                           values="0 0 0 0 0  0 0 0 1 0  0 0 0 0 0  0 0 0 0 1" result="my"/>
+            <feComposite in="mx" in2="my" operator="arithmetic"
+                         k1="0" k2="1" k3="1" k4="0" result="base_map"/>
+            <feComponentTransfer in="base_map" result="map">
+                <feFuncR type="linear" slope="1.05" intercept="-0.025"/>
+                <feFuncG type="linear" slope="1.05" intercept="-0.025"/>
+            </feComponentTransfer>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="16"
+                               xChannelSelector="R" yChannelSelector="G" result="dispR"/>
+            <feColorMatrix in="dispR" type="matrix"
+                           values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyR"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="20"
+                               xChannelSelector="R" yChannelSelector="G" result="dispG"/>
+            <feColorMatrix in="dispG" type="matrix"
+                           values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyG"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="24"
+                               xChannelSelector="R" yChannelSelector="G" result="dispB"/>
+            <feColorMatrix in="dispB" type="matrix"
+                           values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="onlyB"/>
+            <feBlend in="onlyR" in2="onlyG" mode="screen" result="rg"/>
+            <feBlend in="rg" in2="onlyB" mode="screen"/>
+        </filter>
+    </defs>
+</svg>
+
+
+<div class="bg-mobile" aria-hidden="true"></div>
+
+<nav>
+  <div class="container nav-inner">
+    <a href="index.html" class="nav-logo">
+      <span class="nav-logo-icon">L</span>
+      Linux582021 的插件
+    </a>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html#plugins">插件列表</a></li>
+      <li><a href="fakeplayer.html">FakePlayerPlugin 介绍</a></li>
+      <li><a href="linuxhelp.html" class="nav-help">综合帮助</a></li>
+      <li>
+        <a href="http://nalxer.top" target="_blank" rel="noopener noreferrer" class="nav-external">
+          <span class="nav-text">Nalxer 服务器</span>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/>
+            <line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </a>
+      </li>
+    </ul>
+
+    <button class="nav-toggle" id="navToggle" aria-label="菜单">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</nav>
+
+<section class="page-hero">
+  <div class="container">
+    <span class="plug-hero-ver">1.2.2</span>
+    <h1>SizhiAI 帮助中心</h1>
+    <p>聊天触发、控制台 / App 对话、配置与排错</p>
+  </div>
+</section>
+
+<div class="container content-layout no-toc">
+
+      <aside class="sidebar" id="sidebar">
+            <div class="sidebar-track">
+                <ul class="sidebar-flat">
+          <li class="sidebar-group-label" data-group="开始使用">开始使用</li>
+          <li><a href="#quickstart">快速开始</a></li>
+          <li><a href="#commands">命令与权限</a></li>
+          <li class="sidebar-group-label" data-group="功能说明">功能说明</li>
+          <li><a href="#config">配置说明</a></li>
+          <li><a href="#app">手机 App 联动</a></li>
+          <li class="sidebar-group-label" data-group="参考与帮助">参考与帮助</li>
+          <li><a href="#faq">常见问题</a></li>
+        </ul>
+      </div>
+    </aside>
+
+  <main class="main-content">
+
+<section class="help-section" id="quickstart">
+    <h2><span class="num">1</span>快速开始</h2>
+
+    <p>三步：放 jar → 填 appid → 重载。</p>
+
+    <h3>安装</h3>
+    <ol>
+      <li>把 <code>SizhiAI.jar</code> 放进 <code>plugins/</code>，启动服务器。</li>
+      <li>打开 <code>plugins/SizhiAI/config.yml</code>，把 <code>api.appid</code> 填成自己的 appid。</li>
+      <li>控制台执行 <code>/sizhi reload</code>，再 <code>/sizhi ask 你好</code> 测试。</li>
+    </ol>
+
+    <div class="note">
+      <p><b>appid 怎么拿：</b>去 <a href="https://api.sizhi.com" target="_blank" rel="noopener noreferrer">api.sizhi.com</a>
+      注册后创建应用，控制台会给你一串 32 位十六进制 appid。免费额度足够聊天用。</p>
+    </div>
+
+    <h3>玩家怎么用</h3>
+    <pre><code>@sizhi 你好
+@思知 帮我写一句服务器公告
+（普通聊天不受影响，不带前缀就不会触发）</code></pre>
+</section>
+
+<section class="help-section" id="commands">
+    <h2><span class="num">2</span>命令与权限</h2>
+
+    <table>
+      <thead><tr><th>命令</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>/sizhi ask &lt;问题&gt;</code></td><td>命令里直接问一句，返回结果；用于验证 API 连通性</td></tr>
+        <tr><td><code>/sizhi status</code></td><td>appid（掩码）、前缀列表、冷却、LinuxAPP 桥接状态、console 开关</td></tr>
+        <tr><td><code>/sizhi reload</code></td><td>重读 config.yml，并重置 LinuxAPP 反射缓存</td></tr>
+      </tbody>
+    </table>
+
+    <table>
+      <thead><tr><th>权限</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>sizhi.use</code></td><td>所有人</td><td>能通过聊天触发 AI</td></tr>
+        <tr><td><code>sizhi.admin</code></td><td>op</td><td>使用 /sizhi 命令</td></tr>
+      </tbody>
+    </table>
+</section>
+
+<section class="help-section" id="config">
+    <h2><span class="num">3</span>配置说明</h2>
+
+    <h3>接口（api）</h3>
+    <table>
+      <thead><tr><th>键</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>api.url</code></td><td>https://api.sizhi.com/chat</td><td>对话接口地址</td></tr>
+        <tr><td><code>api.appid</code></td><td>（空）</td><td>必填，自己的 appid</td></tr>
+        <tr><td><code>api.timeout-seconds</code></td><td>10</td><td>请求超时；超时会回「网卡住了」提示</td></tr>
+      </tbody>
+    </table>
+
+    <h3>聊天（chat）</h3>
+    <table>
+      <thead><tr><th>键</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>chat.prefixes</code></td><td>[@sizhi, @思知]</td><td>触发前缀，不区分大小写；可加多个</td></tr>
+        <tr><td><code>chat.cooldown-seconds</code></td><td>3</td><td>每玩家冷却</td></tr>
+        <tr><td><code>chat.max-question-length</code></td><td>200</td><td>问题截断长度</td></tr>
+        <tr><td><code>chat.max-answer-length</code></td><td>500</td><td>回答截断长度（超出加 …）</td></tr>
+        <tr><td><code>chat.broadcast</code></td><td>true</td><td>true = 全服可见；false = 只回提问者</td></tr>
+        <tr><td><code>chat.hide-original</code></td><td>false</td><td>true = 不再显示玩家原来那句 <code>@sizhi …</code></td></tr>
+        <tr><td><code>chat.include-player-name</code></td><td>true</td><td>回答里带提问者名字</td></tr>
+      </tbody>
+    </table>
+
+    <h3>控制台（console）</h3>
+    <table>
+      <thead><tr><th>键</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>console.enabled</code></td><td>true</td><td>允许控制台 / RCON 用 @sizhi 提问</td></tr>
+      </tbody>
+    </table>
+
+    <h3>LinuxAPP 桥接（linuxapp）</h3>
+    <table>
+      <thead><tr><th>键</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>linuxapp.enabled</code></td><td>true</td><td>是否把问答写进 App 聊天总线</td></tr>
+        <tr><td><code>linuxapp.source</code></td><td>SizhiAI</td><td>App 里显示的来源标识</td></tr>
+        <tr><td><code>linuxapp.answer-name</code></td><td>sizhi</td><td>回答者显示的名字</td></tr>
+        <tr><td><code>linuxapp.report-question</code></td><td>auto</td><td>是否把提问也写进总线；auto = 只在不会重复时写</td></tr>
+      </tbody>
+    </table>
+
+    <h3>提示文案（messages）</h3>
+    <table>
+      <thead><tr><th>键</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>messages.reply</code></td><td>正常回答，可用 <code>%player%</code> / <code>%answer%</code></td></tr>
+        <tr><td><code>messages.empty</code></td><td>只发了前缀没写问题</td></tr>
+        <tr><td><code>messages.cooldown</code></td><td>冷却中，可用 <code>%seconds%</code></td></tr>
+        <tr><td><code>messages.timeout</code></td><td>接口超时</td></tr>
+        <tr><td><code>messages.error</code></td><td>接口报错，可用 <code>%error%</code></td></tr>
+        <tr><td><code>messages.no-permission</code></td><td>没有 sizhi.use</td></tr>
+      </tbody>
+    </table>
+</section>
+
+<section class="help-section" id="app">
+    <h2><span class="num">4</span>手机 App 怎么参与</h2>
+
+    <p>SizhiAI 通过反射调用 LinuxAPP 的聊天总线（<code>ChatBus.add(name, text, source)</code>），
+    所以两边不需要编译期依赖。条件只有一个：<b>LinuxAPP 26.13.73 或更新</b>。</p>
+
+    <pre><code>[SizhiAI] 已接入 LinuxAPP 聊天总线：问答会同步显示在手机 App（来源标识 SizhiAI）</code></pre>
+
+    <p>看到上面这行日志就说明桥接成功。App 里发 <code>@sizhi 你好</code>，回答会以
+    <code>sizhi</code> 的名字出现，来源标签是 <code>SizhiAI</code>。</p>
+
+    <div class="note">
+      <p>App 里那条「来源」标签需要 <b>26.13.73 之后重新构建的安装包</b>才会显示 SizhiAI；
+      旧包里会统一显示成「· 游戏」。</p>
+    </div>
+</section>
+
+<section class="help-section" id="faq">
+    <h2><span class="num">5</span>常见问题</h2>
+
+    <h3>玩家发了 @sizhi 没有任何反应</h3>
+    <p>依次查：<code>/sizhi status</code> 里 appid 是否已配 → <code>/sizhi ask 你好</code> 是否返回内容 →
+    前缀是否被其它聊天插件改写（有的插件会先取消聊天事件）。</p>
+
+    <h3>回答被截断了</h3>
+    <p>受 <code>chat.max-answer-length</code> 限制（默认 500 字），且换行会被压成一行。
+    想保留完整回答就把这个值调大。</p>
+
+    <h3>控制台提问没有回答</h3>
+    <p>确认 <code>console.enabled: true</code>；如果装了 LinuxAPP 且桥接成功，
+    控制台提问的回答会写进 App 总线，同时也会在控制台打印一份。</p>
+
+    <h3>会不会把玩家的话存下来？</h3>
+    <p>不会。插件不留本地对话历史，只在内存里保留冷却时间戳。</p>
+</section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-brand">SizhiAI 帮助</div>
+    <p>在聊天栏里 @sizhi 就能问</p>
+    <p style="margin-top: 16px; font-size: 13px;">
+      v1.2.2 · Minecraft 1.21.11 · Made with ♥ by Linux582021
+    </p>
+    <p style="margin-top: 12px;">
+<a href="index.html">← 插件列表</a>
+        &nbsp;·&nbsp;
+<a href="fakeplayer.html">插件介绍</a>
+        &nbsp;·&nbsp;
+<a href="linuxhelp.html">综合帮助</a>
+        &nbsp;·&nbsp;
+<a href="http://nalxer.top" target="_blank" rel="noopener noreferrer">Nalxer 服务器 → nalxer.top</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+    // 页面切换动画：进入淡入 + 离开淡出
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('page-anim');
+
+      // 从 bfcache 返回时清掉淡出状态，否则页面会是半透明的
+      window.addEventListener('pageshow', function () {
+        root.classList.remove('page-leaving');
+      });
+
+      function isInternal(a) {
+        if (!a || !a.href) return false;
+        if (a.target && a.target !== '_self') return false;
+        if (a.hasAttribute('download')) return false;
+        var h = a.getAttribute('href') || '';
+        if (h.charAt(0) === '#') return false;
+        if (a.hostname && a.hostname !== location.hostname) return false;
+        return true;
+      }
+
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a') : null;
+        if (!isInternal(a)) return;
+        if (a.pathname === location.pathname && a.hash) return;
+        e.preventDefault();
+        root.classList.add('page-leaving');
+        setTimeout(function () { location.href = a.href; }, 340);
+      }, true);
+    })();
+
+
+    // 滚动高亮：侧栏 + 本页目录
+    (function () {
+      var links = document.querySelectorAll('.sidebar a');
+      if (!links.length) return;
+
+      function activate(id) {
+        links.forEach(function (a) {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+        });
+      }
+
+      var targets = [];
+      links.forEach(function (a) {
+        var id = (a.getAttribute('href') || '').slice(1);
+        if (!id) return;
+        var el = document.getElementById(id);
+        if (el) targets.push(el);
+      });
+      if (!targets.length) return;
+
+      if (!('IntersectionObserver' in window)) {
+        activate(targets[0].id);
+        return;
+      }
+
+      var visible = {};
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          visible[en.target.id] = en.isIntersecting;
+        });
+        for (var i = 0; i < targets.length; i++) {
+          if (visible[targets[i].id]) { activate(targets[i].id); break; }
+        }
+      }, { rootMargin: '-90px 0px -70% 0px', threshold: 0 });
+
+      targets.forEach(function (t) { io.observe(t); });
+    })();
+
+    // 移动端侧栏抽屉
+    (function () {
+      var sb = document.getElementById('sidebar');
+      var tg = document.getElementById('navToggle');
+      if (!sb || !tg) return;
+
+      var bd = document.createElement('div');
+      bd.className = 'sidebar-backdrop';
+      document.body.appendChild(bd);
+
+      function close() {
+        sb.classList.remove('open');
+        bd.classList.remove('open');
+      }
+
+      tg.addEventListener('click', function (e) {
+        e.stopPropagation();
+        sb.classList.toggle('open');
+        bd.classList.toggle('open');
+      });
+
+      bd.addEventListener('click', close);
+      sb.addEventListener('click', function (e) {
+        if (e.target.tagName === 'A') close();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') close();
+      });
+      window.addEventListener('resize', function () {
+        if (window.innerWidth > 920) close();
+      });
+    })();
+
+  document.querySelectorAll('.faq-q').forEach((q) => {
+    q.addEventListener('click', () => {
+      q.parentElement.classList.toggle('open');
+    });
+  });
+
+  const sidebarLinks = document.querySelectorAll('.sidebar a');
+    // 参与滚动高亮的锚点：各章节 + 侧栏指向的其它锚点（如 #config-ref）
+    const watched = [];
+    const seen = {};
+    sidebarLinks.forEach((link) => {
+      const href = link.getAttribute('href') || '';
+      if (href.charAt(0) !== '#') return;
+      const id = href.slice(1);
+      if (seen[id]) return;
+      const el = document.getElementById(id);
+      if (el) { watched.push(el); seen[id] = true; }
+    });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        sidebarLinks.forEach((link) => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, {
+    rootMargin: '-80px 0px -60% 0px',
+    threshold: 0
+  });
+
+  watched.forEach((s) => observer.observe(s));
+
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        const offset = 80;
+        const y = target.getBoundingClientRect().top + window.pageYOffset - offset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    });
+  });
+
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+
+  if (navToggle && navLinks) {
+    navToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      navToggle.classList.toggle('active');
+      navLinks.classList.toggle('open');
+    });
+
+    navLinks.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        navToggle.classList.remove('active');
+        navLinks.classList.remove('open');
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (navLinks.classList.contains('open') &&
+          !navLinks.contains(e.target) &&
+          !navToggle.contains(e.target)) {
+        navToggle.classList.remove('active');
+        navLinks.classList.remove('open');
+      }
+    });
+  }
+</script>
+</body>
+</html>
