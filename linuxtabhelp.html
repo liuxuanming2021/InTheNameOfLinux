@@ -166,7 +166,7 @@
 
 <section class="page-hero">
   <div class="container">
-    <span class="plug-hero-ver">26.11.9</span>
+    <span class="plug-hero-ver">26.11.10</span>
     <h1>LinuxTAB 帮助中心</h1>
     <p>布局、顺序、头尾面板与命令，一页看完</p>
   </div>
@@ -180,7 +180,7 @@
           <li class="sidebar-group-label" data-group="开始使用">开始使用</li>
           <li><a href="#install">安装与启用</a></li>
           <li class="sidebar-group-label" data-group="布局与顺序">布局与顺序</li>
-          <li><a href="#layout">布局：人少也是多列</a></li>
+           <li><a href="#layout">布局：columns / rows 只做内部换算</a></li>
           <li><a href="#order">顺序规则（重要）</a></li>
           <li class="sidebar-group-label" data-group="显示">显示</li>
           <li><a href="#headerfooter">头尾面板</a></li>
@@ -202,17 +202,17 @@
     <p>LinuxTAB 不需要前置插件，一个 jar 就能跑。队伍、头衔、假人都是可选的联动项：装了谁就接谁，没装也只是少一块信息，不会报错、不会影响其它功能。</p>
 
     <ol class="steps">
-      <li>把 <code>LinuxTAB-26.11.9.jar</code> 放进服务器的 <code>plugins/</code> 目录。服务端用 Paper 或 Spigot 1.12.2，Java 8 及以上。</li>
-      <li>重启服务器。第一次启动会生成 <code>plugins/LinuxTAB/config.yml</code>，默认就是「2 列 × 20 行、补空位、延迟列开」。</li>
-      <li>看一眼控制台的启动摘要，确认列数、补位、延迟列、PlaceholderAPI 都是你要的状态。</li>
+      <li>把 <code>LinuxTAB-26.11.10.jar</code> 放进服务器的 <code>plugins/</code> 目录。服务端用 Paper 或 Spigot 1.21.11，Java 21 及以上。</li>
+      <li>重启服务器。第一次启动会生成 <code>plugins/LinuxTAB/config.yml</code>，默认 <code>layout.columns: 2</code>、<code>layout.rows: 20</code>、补空位开、延迟列开；这些布局键在现代客户端上只影响内部统计，画面是单列列表，见下一节。</li>
+      <li>看一眼控制台的启动摘要，确认延迟列、PlaceholderAPI 都是你要的状态。</li>
       <li>之后改配置只需要 <code>/linuxtab reload</code>，不用重启服务器；玩家列表会在下一次刷新（默认 20 tick）内变过来。</li>
     </ol>
 
-    <p>正常启动时控制台是这样两行：</p>
+    <p>正常启动时控制台的关键几行如下（联动项按实际装了什么逐条出现）：</p>
 
-    <div class="code-block"><div>[LinuxTAB] LinuxTAB 已启用 —— 布局 2 列 × 20 行（人数不足补空位），延迟列 开，PlaceholderAPI 已接上</div><div>[LinuxTAB] [联动] 已接上 LinuxTeam 队伍 / LinuxTitle 头衔 / FakePlayerPlugin 假人（默认不显示在列表里）</div></div>
+    <div class="code-block"><div>[LinuxTAB] LinuxTAB 已启用 —— 延迟列 开，PlaceholderAPI 已接上</div><div>[LinuxTAB] [联动] 已接上 LinuxTeam 队伍 / LinuxTitle 头衔 / FakePlayerPlugin 假人</div></div>
 
-    <p>如果第二行里某一段写的是「未检测到」，说明对应的插件没装或没启用，那一项功能会自动关掉，其余照常工作。想让队伍、头衔、假人都显示出来，把 LinuxTeam、LinuxTitle、FakePlayerPlugin 一起装上即可，LinuxTAB 启动时会自己认。</p>
+    <p>上面没有出现的联动项，就是对应的插件没装或没启用，那一项功能会自动关掉，其余照常工作。想让队伍、头衔、假人联动都接上，把 LinuxTeam、LinuxTitle、FakePlayerPlugin 一起装上即可，LinuxTAB 启动时会自己认。</p>
 
     <div class="tip tip-warn">
       <span class="tip-icon">⚠️</span>
@@ -231,10 +231,10 @@
   </section>
 
 <section class="help-section" id="layout">
-    <h2><span class="num">2</span>布局：怎么让人少也是多列</h2>
-    <p>1.12.2 的客户端把玩家列表画成一张固定网格：<strong>每列固定 20 行，最多 4 列</strong>。行数是客户端写死的，服务端改不了；服务端唯一能决定的是「谁被塞进第几列第几行」。</p>
+    <h2><span class="num">2</span>布局：单列列表，columns / rows 只做内部换算</h2>
+    <p>1.13 起，客户端把玩家列表画成<strong>单列可滚动列表</strong>：条目多少就显示多少行，超出一屏自动滚动。1.12.2 及更早的客户端才是「每列固定 20 行、最多 4 列」的固定网格，服务端当年靠补空条目把列撑起来。</p>
 
-    <p>所以在线只有 12 个人的时候，如果只发 12 个条目，客户端就只画一列 12 行，右边三列是空的——看起来根本没有多列。LinuxTAB 的做法是<strong>按列补位</strong>：把空条目补齐到整列（20 的倍数），多列布局在人少时也成立，题目里的「人少也是多列」就是这么来的。</p>
+    <p>所以现在没有「人少也要多列」这回事：在线真人全部按客户端规则排进同一列。LinuxTAB 仍读 <code>layout.columns</code> / <code>layout.rows</code>，但只用于<strong>内部列数换算和 <code>/linuxtab info</code> 显示</strong>，不再往列表里补空条目——公开 API 塞不进空行，那需要伪造 PLAYER_INFO 包。</p>
 
     <h3>配置项</h3>
 
@@ -244,58 +244,58 @@
           <tr><th>键</th><th>默认值</th><th>说明</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>layout.columns</code></td><td><code>2</code></td><td>列数，取 1 ~ 4。1.12.2 客户端只认 4 列，写大于 4 会被压回 4。</td></tr>
-          <tr><td><code>layout.rows</code></td><td><code>20</code></td><td>每列行数。1.12.2 客户端就是 20，改小只会让补位少填几行，一般不要动。</td></tr>
-          <tr><td><code>layout.pad-empty</code></td><td><code>true</code></td><td>人数不足时用空条目补满整列。关掉它，人少时就只剩一列。</td></tr>
-          <tr><td><code>layout.include-fakes</code></td><td><code>false</code></td><td>假人要不要出现在 TAB 里。默认 <code>false</code>：每轮刷新都会把 FakePlayerPlugin 加进来的假人条目移除，列表里只有真人。改成 <code>true</code> 后假人排在真人上面。</td></tr>
-          <tr><td><code>layout.fakes-first</code></td><td><code>true</code></td><td>假人排最前面（<code>true</code>）还是按 <code>layout.sort</code> 和真人混排（<code>false</code>）。只有开了 <code>include-fakes</code> 才有意义。</td></tr>
-          <tr><td><code>layout.fill</code></td><td><code>column</code></td><td><code>column</code> = 先填满第一列再换列，真人紧跟在假人下面；<code>balance</code> = 按列均分，几列的高度尽量一样。</td></tr>
-          <tr><td><code>layout.empty-name</code></td><td><code>&amp;7</code></td><td>补位条目显示的名字。留一个颜色码就是一条看不见的空白，不要写成文字，否则列表里会多出 20 个「空」。</td></tr>
-          <tr><td><code>layout.empty-skin.value</code></td><td><code>""</code></td><td>补位条目的皮肤纹理值（base64）。不填就是客户端默认的白色 Steve 头。</td></tr>
-          <tr><td><code>layout.empty-skin.signature</code></td><td><code>""</code></td><td>上面那个纹理值对应的签名，两个要成对填。</td></tr>
+          <tr><td><code>layout.columns</code></td><td><code>2</code></td><td>取 1 ~ 4，只用于插件内部按 20 行折算「列数」并显示在 <code>/linuxtab info</code>；现代客户端是单列列表，写几都不影响画面。</td></tr>
+          <tr><td><code>layout.rows</code></td><td><code>20</code></td><td>固定 20，内部换算用。1.13+ 客户端不再按它分行；写别的值会被压回 20 并在控制台警告。</td></tr>
+          <tr><td><code>layout.pad-empty</code></td><td><code>true</code></td><td>历史键。现代版本不再补空条目，只在 <code>/linuxtab info</code> 里回显开关状态。</td></tr>
+          <tr><td><code>layout.include-fakes</code></td><td><code>false</code></td><td>假人要不要出现在 TAB 里。默认 <code>false</code>：装了 ProtocolLib 就按名字前缀摘掉假人的列表条目（实体保留），没装时退回 FakePlayerPlugin 自己的隐藏开关。改成 <code>true</code> 时不碰包，假人沿用 FakePlayerPlugin 的列表名。</td></tr>
+          <tr><td><code>layout.fakes-first</code></td><td><code>true</code></td><td>历史键，当前版本不参与假人排序，假人怎么排由 FakePlayerPlugin 和客户端决定。</td></tr>
+          <tr><td><code>layout.fill</code></td><td><code>column</code></td><td>历史键，当前版本不参与渲染，保留只为兼容旧配置。</td></tr>
+          <tr><td><code>layout.empty-name</code></td><td><code>&amp;7</code></td><td>历史键。不再产生空条目，改它没有效果。</td></tr>
+          <tr><td><code>layout.empty-skin.value</code></td><td><code>""</code></td><td>历史键。不再有空条目可用它，留空即可。</td></tr>
+          <tr><td><code>layout.empty-skin.signature</code></td><td><code>""</code></td><td>历史键，与上面成对，留空即可。</td></tr>
         </tbody>
       </table>
     </div>
 
-    <h3>两种填充方式怎么选</h3>
-    <p><code>column</code> 是默认值：假人排第一列开头，真人接着往下排，第一列满了才换第二列，视觉上最像「一列名单接着一列名单」。<code>balance</code> 会把总数平均摊到每一列，比如 30 个人分 2 列就是 15 + 15，看起来更对称，代价是玩家进出的瞬间偶尔会看到整列重排。</p>
+    <h3>这些布局键现在管什么</h3>
+    <p><code>columns</code> 和 <code>rows</code> 只参与插件内部的列数换算，<code>/linuxtab info</code> 里的「列数」就是按它们算出来的；<code>pad-empty</code>、<code>fill</code>、<code>empty-*</code> 是 1.12.2 时代留下的键，现代版本不再往列表里补空条目，改它们不会改变画面。真正决定观感的是 <code>player-list.name-format</code> 和客户端的排序规则（下一节）。</p>
 
     <h3>一个完整的布局配置</h3>
 
-    <div class="code-block"><div>layout:</div><div>  columns: 3            <span class="comment"># 3 列 × 20 行 = 60 个位置</span></div><div>  rows: 20</div><div>  pad-empty: true       <span class="comment"># 人少也补满，多列才整齐</span></div><div>  fill: column</div><div>  empty-name: "&amp;7"</div><div>  empty-skin:</div><div>    value: ""</div><div>    signature: ""</div></div>
+    <div class="code-block"><div>layout:</div><div>  columns: 3            <span class="comment"># 只影响内部列数换算</span></div><div>  rows: 20              <span class="comment"># 固定 20，现代客户端不按它分行</span></div><div>  pad-empty: true       <span class="comment"># 历史键，不再补空条目</span></div><div>  fill: column</div><div>  empty-name: "&amp;7"</div><div>  empty-skin:</div><div>    value: ""</div><div>    signature: ""</div></div>
 
     <div class="tip tip-info">
       <span class="tip-icon">ℹ️</span>
       <div class="tip-body">
-        <strong>改列数需要全员重进吗</strong>
-        不用。列数变化后插件会重新发一遍列表，在线玩家下一秒就能看到新布局。只有补位空条目的皮肤需要客户端重新拉取纹理，换过皮肤的话让玩家重进一次更稳妥。
+        <strong>改列数还能改变画面吗</strong>
+        不能。1.13+ 客户端是单列列表，列数只在插件内部统计和 <code>/linuxtab info</code> 里出现，改完不需要玩家重进。真正会影响画面的是 <code>name-format</code> 和头尾文字，改完 <code>reload</code> 即可。
       </div>
     </div>
   </section>
 
 <section class="help-section" id="order">
     <h2><span class="num">3</span>顺序规则（重要）</h2>
-    <p>LinuxTAB 发出去的最终顺序是：<strong>真人（各自队伍）→ 补位空行</strong>。真人按队伍聚在一起，空行全部沉底。假人默认<strong>不进列表</strong>，需要的话在配置里打开 <code>layout.include-fakes</code>，打开后假人排在真人上面。</p>
+    <p>LinuxTAB 不负责最终顺序：它只把「队伍 + 头衔 + 名字」写进每个真人玩家的列表名，条目还是服务端原本那批在线玩家。假人默认<strong>不进列表</strong>，需要的话在配置里打开 <code>layout.include-fakes</code>；放进来以后沿用 FakePlayerPlugin 自己的列表名，不套本插件的格式。</p>
 
     <h3>客户端会自己重排，你要顺着它来</h3>
-    <p>1.12.2 客户端拿到玩家列表后并不会照抄服务端给的顺序，它会按三个键重新排序：<strong>是否旁观 → 计分板队伍名 → 玩家名</strong>。也就是说，服务端发过去的顺序会被打乱一遍，插件必须让「排序结果」也符合预期，否则你看到的永远是乱序。</p>
+    <p>1.13 起客户端拿到玩家列表后不会照抄服务端给的顺序，而是按三个键重新排序：<strong>是否旁观 → 计分板队伍名 → 玩家名</strong>（1.12.2 及更早是按服务端顺序铺进 20 行一列的网格）。服务端发过去的顺序会被打乱一遍，插件改变不了它。</p>
 
-    <p>补位空条目就是这里最容易翻车的：它们没有队伍、名字又只有一个颜色码，客户端一排就会把它们排到中间去，于是「真人被空行挤到中间」或者「真人掉到最后一行」。LinuxTAB 的处理是——把补位空条目全部塞进一个队名以 <code>U+FFFF</code> 开头的计分板队伍里，这个字符比任何正常字符都大，客户端按队伍名排序时必然把它们排到最后，空行就永远沉底了。</p>
+    <p>所以想控制观感只能从计分板队伍名下手：给同一类玩家放进同一个计分板队伍，队伍名用能排序的前缀（例如 <code>01_</code>、<code>02_</code>），客户端就会按这个顺序聚在一起。<code>layout.sort</code> 仍然存在，但它只影响 <code>/linuxtab info</code> 和调试日志里的排列，不会出现在客户端。</p>
 
-    <div class="code-block"><div><span class="comment"># 插件内部创建的补位队伍（不需要你手动维护）</span></div><div>队伍名：  \uFFFF_linuxtab_pad</div><div>成员：    所有补位空条目</div><div>作用：    让空行在客户端排序里永远排最后</div></div>
+    <div class="code-block"><div><span class="comment"># 客户端排序的三把钥匙（服务端发的顺序不参与）</span></div><div>是否旁观  →  计分板队伍名  →  玩家名</div><div>想改顺序：改计分板队伍名，不是改 layout.columns / rows</div></div>
 
     <div class="tip tip-info">
       <span class="tip-icon">ℹ️</span>
       <div class="tip-body">
-        <strong>这条队伍不会碰你的 LinuxTeam</strong>
-        补位队伍是插件自己建、自己删的，只用来放空条目。它不会改动 LinuxTeam 建的任何队伍，也不会影响玩家的队伍归属。你可以在 <code>/scoreboard teams list</code> 里看到它，插件停用时会一起清掉，下次启动再建回来。
+        <strong>LinuxTAB 不建补位队伍</strong>
+        插件不会创建或改动任何计分板队伍，只写玩家的列表名。排序用的队伍要由你自己的计分板插件 / 命令维护；<code>U+FFFF</code> 补位队伍是 1.12.2 时代的东西，现代版本已经没有了。
       </div>
     </div>
 
     <h3>假人默认不显示</h3>
-    <p>假人是 FakePlayerPlugin 创建的服务器端玩家，它为了让假人有皮肤、也让别的插件（经济、在线统计）认得出它，会自己把假人加进玩家列表——客户端随即会把假人画进 TAB。LinuxTAB 默认的处理是<strong>把假人条目摘掉</strong>：每轮刷新都发一次移除，进服瞬间也会补一刀，所以列表里只有真人。</p>
+    <p>假人是 FakePlayerPlugin 创建的服务器端玩家，它为了让假人有皮肤、也让别的插件（经济、在线统计）认得出它，会自己把假人加进玩家列表——客户端随即会把假人画进 TAB。LinuxTAB 默认的处理是<strong>把假人条目摘掉</strong>：装了 ProtocolLib 就在 PLAYER_INFO 包上按名字前缀过滤，实体照常保留；没装时退回 FakePlayerPlugin 的 <code>setTabListVisible</code> 开关。</p>
 
-    <p>想看到假人，把 <code>layout.include-fakes</code> 改成 <code>true</code> 再 <code>/linuxtab reload</code>。打开后假人排在真人上面（用的是假人自己的 UUID，不会和真人重条目），顺序是<strong>假人（无队伍）→ 真人（各自队伍）→ 补位空行</strong>。</p>
+    <p>想看到假人，把 <code>layout.include-fakes</code> 改成 <code>true</code> 再 <code>/linuxtab reload</code>。打开后假人沿用 FakePlayerPlugin 自己的列表名，排在最前还是和真人混排由它的格式和客户端排序决定，LinuxTAB 不会重新格式化它们。</p>
 
     <div class="tip tip-info">
       <span class="tip-icon">ℹ️</span>
@@ -346,10 +346,10 @@
           <tr><td><code>%max%</code></td><td>服务器人数上限</td></tr>
           <tr><td><code>%fakes%</code></td><td>在线假人数量（FakePlayerPlugin 联动时有效）</td></tr>
           <tr><td><code>%total%</code></td><td>真 + 假的总数</td></tr>
-          <tr><td><code>%staffonline%</code></td><td>在线管理员数量，按 <code>linuxtab.staff</code> 权限统计</td></tr>
-          <tr><td><code>%tps%</code></td><td>最近一分钟 TPS，保留两位</td></tr>
+          <tr><td><code>%staffonline%</code></td><td>在线管理人数：有 <code>linuxtab.staff</code> 权限的人，外加所有 OP</td></tr>
+          <tr><td><code>%tps%</code></td><td>最近一分钟 TPS，保留一位小数</td></tr>
           <tr><td><code>%world%</code></td><td>玩家所在世界的名字</td></tr>
-          <tr><td><code>%ping%</code></td><td>这名玩家自己的延迟</td></tr>
+          <tr><td><code>%ping%</code></td><td><b>全服平均</b>延迟（不是单个人），适合放在头尾面板；单人的延迟走延迟列</td></tr>
           <tr><td><code>%team%</code></td><td>所属 LinuxTeam 队伍名，没有队伍时用 <code>player-list.no-team</code></td></tr>
           <tr><td><code>%title%</code></td><td>所属 LinuxTitle 头衔，没有头衔时用 <code>player-list.no-title</code></td></tr>
           <tr><td><code>%animation:time%</code></td><td>当前时间，格式 <code>HH:mm:ss</code></td></tr>
@@ -426,8 +426,8 @@
         <tbody>
           <tr><td><code>player-list.name-format</code></td><td><code>&amp;7[%team%&amp;7] %title%&amp;f%name%</code></td><td>整行的格式。<code>%team%</code> 队伍名、<code>%title%</code> 头衔、<code>%name%</code> 玩家名。</td></tr>
           <tr><td><code>player-list.no-team</code></td><td><code>&amp;8无队伍</code></td><td>玩家没有队伍时 <code>%team%</code> 的值。想直接不显示，把它设成空字符串。</td></tr>
-          <tr><td><code>player-list.no-title</code></td><td><code>""</code></td><td>玩家没有头衔时 <code>%title%</code> 的值，默认空。</td></tr>
-          <tr><td><code>layout.max-name-length</code></td><td><code>16</code></td><td>名字最长显示多少字符，超出的部分截断。列宽有限，太长会把后面的延迟列顶出去。</td></tr>
+          <tr><td><code>player-list.no-title</code></td><td><code>&amp;7[&amp;8无头衔&amp;7] </code></td><td>玩家没有头衔时 <code>%title%</code> 的值。</td></tr>
+          <tr><td><code>layout.max-name-length</code></td><td><code>112</code></td><td>名字最长显示多少字符，超出的部分截断。默认 112 已经很宽，一般不用改；1.12.2 时代的 16 字符上限早已不适用。</td></tr>
         </tbody>
       </table>
     </div>
@@ -472,13 +472,13 @@
         </thead>
         <tbody>
           <tr><td><code>player-list.ping.enabled</code></td><td><code>true</code></td><td>延迟列开关。关掉后右侧计分板不显示 ping。</td></tr>
-          <tr><td><code>player-list.ping.title</code></td><td><code>Ping</code></td><td>计分板标题，也就是这一列最上面那行字。<strong>最多 32 个字符</strong>，超出的部分会被自动截断。</td></tr>
+          <tr><td><code>player-list.ping.title</code></td><td><code>&amp;b延迟</code></td><td>计分板标题，也就是这一列最上面那行字。<strong>最多 32 个字符</strong>，超出的部分会被自动截断。</td></tr>
           <tr><td><code>player-list.ping.refresh-ticks</code></td><td><code>20</code></td><td>更新间隔，20 = 每秒刷新一次数值。</td></tr>
         </tbody>
       </table>
     </div>
 
-    <p>单元格的显示格式是 <code>&amp;7%ping% ms</code> 这种风格：前面一个颜色码，中间是数字，后面跟单位。分档着色也会自动做——延迟低的偏绿、偏高偏黄、再高偏红，方便一眼看出谁在卡。</p>
+    <p>这一列只显示服务端记录的毫秒数（整数），不带单位、也不做颜色分档；原生信号格仍然由客户端按同一份延迟自己画。想要带颜色和单位的文字，放进头尾面板或名字模板里。</p>
 
     <div class="code-block"><div>player-list:</div><div>  ping:</div><div>    enabled: true</div><div>    title: "&amp;bPing"</div><div>    refresh-ticks: 20</div></div>
 
@@ -494,7 +494,7 @@
       <span class="tip-icon">⚠️</span>
       <div class="tip-body">
         <strong>标题不要写太长</strong>
-        1.12.2 客户端读这个字段的上限是 32 个字符，写超了玩家一进服会被踢下线（客户端报 <code>The received string length is longer than maximum allowed</code>）。插件已经会按 32 字符自动截断，这里只提醒别指望长标题能显示全。
+        插件会把标题截断到 32 个字符，超出的部分直接丢掉。这是沿用旧计分板字段的保守上限，1.21.11 客户端不会再因为标题太长踢人；写短一点只是别让标题被截得看不出意思。
       </div>
     </div>
   </section>
@@ -509,7 +509,7 @@
           <tr><th>命令</th><th>别名</th><th>说明</th><th>权限</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>/linuxtab info</code></td><td><code>/ltab info</code></td><td>打印当前状态：列数、每列行数、补位开关、填充方式、在线/假人数量，以及 LinuxTeam、LinuxTitle、FakePlayerPlugin、PlaceholderAPI 四个联动的连接结果。</td><td><span class="badge badge-op">linuxtab.admin</span></td></tr>
+          <tr><td><code>/linuxtab info</code></td><td><code>/ltab info</code></td><td>打印条目数、列数、平均延迟、延迟列与补空位开关、刷新队列、版本，以及每个玩家的队伍 / 头衔 / 显示名。</td><td><span class="badge badge-op">linuxtab.admin</span></td></tr>
           <tr><td><code>/linuxtab reload</code></td><td><code>/ltabreload</code></td><td>重新读取 <code>config.yml</code> 并重建玩家列表、头尾面板和延迟列。配置有错时保留旧配置并在控制台给警告。</td><td><span class="badge badge-op">linuxtab.admin</span></td></tr>
           <tr><td><code>/linuxtab debug</code></td><td><code>/ltab debug</code></td><td>开关调试日志。打开后控制台会额外打印 <code>[布局]</code> 和 <code>[头尾]</code> 两类行，排查顺序和面板问题时用。</td><td><span class="badge badge-op">linuxtab.admin</span></td></tr>
         </tbody>
@@ -518,9 +518,9 @@
 
     <h3>debug 打开后能看到什么</h3>
 
-    <div class="code-block"><div><span class="comment"># 每次重发列表时打印</span></div><div>[布局] 列数 2 行数 20 补位 开 填充 column | 假人 3 真人 17 空行 20 合计 40</div><div>[布局] 第 1 位 fake:Steve_01  第 2 位 fake:Alex_02 … 第 21 位 player:Notch 第 40 位 pad</div><div></div><div><span class="comment"># 头尾面板刷新时打印</span></div><div>[头尾] 玩家 Notch 命中设计 lobby（%world%=world）帧 12/24</div></div>
+    <div class="code-block"><div><span class="comment"># 列表内容变化时打印</span></div><div>[布局] 列数=2 条目=17 顺序=[player:Notch, player:Steve, ...]</div><div></div><div><span class="comment"># 头尾面板真正发包时打印</span></div><div>[头尾] Notch design=lobby header=... footer=...</div></div>
 
-    <p>顺序不对的时候，先看第一行的「合计」是不是 20 的整数倍。不是整数倍说明补位没生效，检查 <code>layout.pad-empty</code> 和 <code>layout.rows</code>；是整数倍但人还是掉到最后，把第二行发出来看空行到底排在第几位。</p>
+    <p>顺序和你预期不一致时，先记住客户端会二次排序（是否旁观 → 计分板队伍名 → 玩家名）；<code>[布局]</code> 里的「顺序」只是插件内部算出来的列表，不会原样出现在客户端。想改观感，改计分板队伍名或 <code>player-list.name-format</code>。</p>
 
     <div class="tip tip-info">
       <span class="tip-icon">ℹ️</span>
@@ -553,13 +553,13 @@
 
     <div class="faq-item">
       <div class="faq-q">
-        <span>真人总是掉到最后一行 / 被空行挤到后面</span>
+        <span>真人顺序和 layout.sort 对不上</span>
         <span class="faq-icon"></span>
       </div>
       <div class="faq-a-wrap">
         <div class="faq-a">
-          这个已经修了：补位空行现在全部放进队名以 <code>U+FFFF</code> 开头的计分板队伍里，客户端按队伍名排序时它们必然沉底，不会再插到真人中间。<br>
-          如果升级之后还出现，先确认你确实用的是 26.11.9，然后 <code>/linuxtab debug</code> 打开调试，看 <code>[布局]</code> 那行打印的位次——空行应该全部排在所有 <code>player:</code> 之后。顺序对但显示不对，通常是客户端缓存，让玩家退出列表界面再打开一次。
+          这是正常的：1.13 起客户端按「是否旁观 → 计分板队伍名 → 玩家名」重排，插件发下去的顺序不生效。<code>layout.sort</code> 只影响 <code>/linuxtab info</code> 和调试日志里的排列。<br>
+          想让某类玩家聚在一起，用计分板队伍并把队伍名起成可排序的前缀（例如 <code>01_</code>、<code>02_</code>）；现代版本已经没有补位空行，不用再查 <code>pad-empty</code>。
         </div>
       </div>
     </div>
@@ -579,13 +579,13 @@
 
     <div class="faq-item">
       <div class="faq-q">
-        <span>补位的空位是个白色默认头，很显眼</span>
+        <span>开了 include-fakes，假人名字没套 LinuxTAB 模板</span>
         <span class="faq-icon"></span>
       </div>
       <div class="faq-a-wrap">
         <div class="faq-a">
-          那是客户端在皮肤纹理缺失时画的默认 Steve 头。配 <code>layout.empty-skin</code> 就行：<code>value</code> 填 base64 纹理值，<code>signature</code> 填对应的签名，两个要成对。想完全看不见，可以把 <code>layout.empty-name</code> 设成只有一个颜色码（默认就是 <code>&amp;7</code>），再配一个接近背景色的透明皮肤。<br>
-          注意换皮肤后客户端要重新拉纹理，让玩家重进一次才会变。
+          这是设计如此：假人由 FakePlayerPlugin 自己写列表名，LinuxTAB 只决定「转发还是摘掉」这个条目，不会重新格式化假人。<br>
+          想统一名字，得改 FakePlayerPlugin 的 format 配置；不想看到假人，就把 <code>layout.include-fakes</code> 设回 <code>false</code>，插件会用 ProtocolLib 或假人插件自己的开关把它们从列表里摘掉。
         </div>
       </div>
     </div>
@@ -597,8 +597,8 @@
       </div>
       <div class="faq-a-wrap">
         <div class="faq-a">
-          1.12.2 客户端不支持 16 位 hex 颜色，这是客户端版本的限制，不是配置写错。LinuxTAB 会自动降级：把 hex 解析成最接近的 16 色之一再发出去，所以颜色不会变成乱码，只是没有原色那么准。<br>
-          想要稳定可控，建议直接用 <code>&amp;0</code> ~ <code>&amp;f</code> 和 <code>&amp;l</code> 这些原版色码写配置。等服务器升到 1.16+ 再换 hex 才有效果。
+          1.16+ 客户端本身支持 hex，问题出在插件这一层：LinuxTAB 的 <code>Render.hexToLegacy</code> 会先把 <code>&lt;#RRGGBB&gt;</code> 折算成最接近的 16 色之一再发出去，所以在 1.21.11 上也拿不到原色。折算发生在服务端，换客户端版本不会变。<br>
+          想要稳定可控，直接用 <code>&amp;0</code> ~ <code>&amp;f</code> 和 <code>&amp;l</code> 这些原版色码写配置；真要 hex，得等插件放开这一层折算。
         </div>
       </div>
     </div>
@@ -614,14 +614,14 @@
           <tr><th>键</th><th>默认值</th><th>说明</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>layout.columns</code></td><td><code>2</code></td><td>列数 1 ~ 4，客户端最多 4 列。</td></tr>
-          <tr><td><code>layout.rows</code></td><td><code>20</code></td><td>每列行数，1.12.2 客户端固定 20，一般不改。</td></tr>
-          <tr><td><code>layout.pad-empty</code></td><td><code>true</code></td><td>人少时补空条目，保证多列成立。</td></tr>
-          <tr><td><code>layout.fill</code></td><td><code>column</code></td><td><code>column</code> 先填满一列再换列；<code>balance</code> 按列均分。</td></tr>
-          <tr><td><code>layout.empty-name</code></td><td><code>&amp;7</code></td><td>空条目的显示名，只留颜色码最干净。</td></tr>
-          <tr><td><code>layout.empty-skin.value</code></td><td><code>""</code></td><td>空条目的皮肤纹理 base64。</td></tr>
-          <tr><td><code>layout.empty-skin.signature</code></td><td><code>""</code></td><td>与上面成对的签名。</td></tr>
-          <tr><td><code>layout.max-name-length</code></td><td><code>16</code></td><td>名字最长显示字符数，超出截断。</td></tr>
+          <tr><td><code>layout.columns</code></td><td><code>2</code></td><td>取 1 ~ 4，只用于内部列数换算与 info 显示；现代客户端单列渲染。</td></tr>
+          <tr><td><code>layout.rows</code></td><td><code>20</code></td><td>固定 20，内部换算用；1.13+ 客户端不再按它分行。</td></tr>
+          <tr><td><code>layout.pad-empty</code></td><td><code>true</code></td><td>历史键，当前版本不再补空条目。</td></tr>
+          <tr><td><code>layout.fill</code></td><td><code>column</code></td><td>历史键，不参与渲染。</td></tr>
+          <tr><td><code>layout.empty-name</code></td><td><code>&amp;7</code></td><td>历史键，不再产生空条目。</td></tr>
+          <tr><td><code>layout.empty-skin.value</code></td><td><code>""</code></td><td>历史键，不再使用。</td></tr>
+          <tr><td><code>layout.empty-skin.signature</code></td><td><code>""</code></td><td>历史键，与上面成对。</td></tr>
+          <tr><td><code>layout.max-name-length</code></td><td><code>112</code></td><td>名字最长显示字符数，超出截断。</td></tr>
           <tr><td><code>header-footer.enabled</code></td><td><code>true</code></td><td>头尾面板总开关。</td></tr>
           <tr><td><code>header-footer.refresh-ticks</code></td><td><code>20</code></td><td>面板刷新间隔，用打字机时自动压到 4。</td></tr>
           <tr><td><code>header-footer.active</code></td><td><code>default</code></td><td>默认使用哪套设计。</td></tr>
@@ -636,9 +636,9 @@
           <tr><td><code>animations.&lt;名字&gt;.hold</code></td><td><code>30</code></td><td>打完 / 收完后停留的帧数。</td></tr>
           <tr><td><code>player-list.name-format</code></td><td><code>&amp;7[%team%&amp;7] %title%&amp;f%name%</code></td><td>列表里每行的格式。</td></tr>
           <tr><td><code>player-list.no-team</code></td><td><code>&amp;8无队伍</code></td><td>没队伍时 <code>%team%</code> 的值。</td></tr>
-          <tr><td><code>player-list.no-title</code></td><td><code>""</code></td><td>没头衔时 <code>%title%</code> 的值。</td></tr>
+          <tr><td><code>player-list.no-title</code></td><td><code>&amp;7[&amp;8无头衔&amp;7] </code></td><td>没头衔时 <code>%title%</code> 的值。</td></tr>
           <tr><td><code>player-list.ping.enabled</code></td><td><code>true</code></td><td>延迟列开关。</td></tr>
-          <tr><td><code>player-list.ping.title</code></td><td><code>Ping</code></td><td>延迟列的计分板标题（最多 32 个字符，超出自动截断）。</td></tr>
+          <tr><td><code>player-list.ping.title</code></td><td><code>&amp;b延迟</code></td><td>延迟列的计分板标题（最多 32 个字符，超出自动截断）。</td></tr>
           <tr><td><code>player-list.ping.refresh-ticks</code></td><td><code>20</code></td><td>延迟数值刷新间隔。</td></tr>
         </tbody>
       </table>
@@ -659,9 +659,9 @@
 <footer>
   <div class="container">
     <div class="footer-brand">LinuxTAB 帮助</div>
-    <p>多列 · 队伍 · 头衔 · 延迟，把玩家列表做成展示面板</p>
+    <p>单列列表 · 队伍 · 头衔 · 延迟，把玩家列表做成展示面板</p>
     <p style="margin-top: 16px; font-size: 13px;">
-      v26.11.9 · Minecraft 1.12.2 · Made with ♥ by Linux582021
+      v26.11.10 · Minecraft 1.21.11 · Made with ♥ by Linux582021
     </p>
     <p style="margin-top: 12px;">
 <a href="index.html">← 插件列表</a>
