@@ -172,7 +172,7 @@
   <div class="cover-overlay"></div>
 
   <div class="cover-inner">
-    <span class="plug-hero-ver">26.11.9 · Paper 1.12.2</span>
+    <span class="plug-hero-ver">26.11.10 · Paper 1.21.11</span>
 
     <h1 class="cover-title">LinuxTAB</h1>
     <p class="cover-subtitle">TAB LIST</p>
@@ -182,7 +182,7 @@
     <p class="cover-quote">
       把玩家列表做成真正的展示面板
       <br>
-      <strong>多列 · 队伍 · 头衔 · 延迟</strong>
+      <strong>队伍 · 头衔 · 延迟 · 头尾面板</strong>
     </p>
 
     <div class="cover-nav">
@@ -192,7 +192,7 @@
     </div>
 
     <div class="cover-remark">
-      <p><strong>4</strong> 列布局 · 队伍头衔延迟一次做齐 · 假人自动并入</p>
+      <p><strong>单列</strong>可滚动 · 队伍头衔延迟一次做齐 · 头尾面板</p>
     </div>
   </div>
 </header>
@@ -206,9 +206,9 @@
       <div class="reveal">
         <h2>为什么需要 LinuxTAB</h2>
         <p>
-          原版 TAB 只有<strong>一列 20 行</strong>。人一多，客户端自己开第二列，
-          而且顺序由<strong>客户端重排</strong> —— 它按「是否旁观 → 计分板队伍名 → 玩家名」排，
-          服务端发下去的顺序根本不算数。
+          1.13 起，客户端把玩家列表画成<strong>单列可滚动列表</strong>：有多少人就显示多少行，
+          不再按「每列 20 行」折成多列。顺序仍然由<strong>客户端决定</strong> ——
+          它按「是否旁观 → 计分板队伍名 → 玩家名」排，服务端发下去的顺序不算数。
         </p>
         <p>
           队伍、头衔、延迟这些「本来就该显示」的东西，原版要么不显示，
@@ -217,11 +217,11 @@
         </p>
       </div>
       <ul class="split-points reveal stagger">
-        <li><strong>一列只有 20 行</strong><br>人多就开第二列，顺序还被客户端重排</li>
+        <li><strong>顺序不在服务端手里</strong><br>客户端按队伍名和玩家名重排，发下去的次序不算数</li>
         <li><strong>队伍看不见</strong><br>原版列表不显示计分板队伍</li>
         <li><strong>头衔要另装插件</strong><br>再装一个改列表的，两边互相覆盖</li>
-        <li><strong>延迟没地方放</strong><br>1.12.2 的 TAB 客户端没有这一栏</li>
-        <li><strong>一次做齐</strong><br>多列 · 队伍 · 头衔 · 延迟 · 头尾面板</li>
+        <li><strong>延迟只有一个图标</strong><br>原版只画信号格，没有毫秒数，想要数字得自己补一列</li>
+        <li><strong>一次做齐</strong><br>队伍 · 头衔 · 延迟 · 头尾面板</li>
       </ul>
     </div>
   </div>
@@ -233,20 +233,21 @@
     <div class="section-header reveal">
       <span class="section-label">FEATURES</span>
       <h2>核心功能</h2>
-      <p>多列、队伍、头衔、延迟、头尾面板与假人并入</p>
+      <p>队伍、头衔、延迟、头尾面板与假人显示开关</p>
     </div>
 
     <div class="bento">
       <div class="bento-item wide reveal">
         <div class="bento-icon">📐</div>
-        <h3>多列布局</h3>
-        <p>1.12.2 客户端<strong>每列固定 20 行</strong>，改成 25 行是不可能的。
-           插件能做的是<strong>按列补位</strong>：用空条目把每一列填满，
-           人少也是整齐的多列。</p>
+        <h3>布局只做内部统计</h3>
+        <p>1.13 起客户端把玩家列表画成<strong>单列可滚动列表</strong>，行数由内容决定，
+           不再有「每列 20 行、最多 4 列」的网格。插件仍读
+           <code>layout.columns</code> / <code>layout.rows</code>，但只用于
+           <strong>内部换算与 /linuxtab info</strong>，现代客户端不再按网格渲染。</p>
         <ul>
-          <li><code>layout.columns: 1~4</code>，最多四列</li>
-          <li><code>layout.pad-empty</code> 补空位，列高一致</li>
-          <li><code>layout.fill</code> 选先填满第一列，还是按列均分</li>
+          <li><code>layout.columns: 1~4</code>，只影响内部列数换算</li>
+          <li><code>layout.rows</code> 固定 20，1.13+ 客户端不再按它分行</li>
+          <li>补位空条目已不再发包：<code>pad-empty</code> 只在 info 里回显状态</li>
         </ul>
       </div>
 
@@ -277,11 +278,13 @@
       <div class="bento-item reveal">
         <div class="bento-icon">📶</div>
         <h3>延迟列</h3>
-        <p>1.12.2 的 TAB 没有延迟栏，插件在<strong>右侧计分板</strong>里给每个人放一行 ping。</p>
+        <p>1.13+ 客户端每行<strong>自带延迟信号格</strong>，但没有毫秒数字。
+           插件用<strong>玩家列表计分板槽</strong>（<code>DisplaySlot.PLAYER_LIST</code>）
+           补一列毫秒数，数值取自服务端记录的 <code>Player#getPing()</code>，不额外发包。</p>
         <ul>
-          <li>每行形如 <code>&amp;7%ping% ms</code></li>
+          <li>右侧一列纯数字，标题由 <code>player-list.ping.title</code> 决定</li>
           <li><code>player-list.ping.refresh-ticks</code> 控制刷新频率</li>
-          <li>不需要的话一个开关关掉</li>
+          <li>不需要的话一个开关关掉，原生信号格不受影响</li>
         </ul>
       </div>
 
@@ -298,18 +301,18 @@
 
       <div class="bento-item full reveal">
         <div class="bento-icon">👥</div>
-        <h3>假人并入</h3>
-        <p>装了 <strong>FakePlayerPlugin</strong> 的话，假人会<strong>排在真人前面</strong>，
-           用的是假人自己的 UUID —— 同一个假人不会既在这里又在那里，
-           列表里<strong>不会出现两条一样的条目</strong>。</p>
+        <h3>假人显示开关</h3>
+        <p>装了 <strong>FakePlayerPlugin</strong> 时，假人默认<strong>不进 TAB</strong>：
+           装了 ProtocolLib 就按假人名字前缀把它的列表条目摘掉，实体照常留在世界里；
+           没装时退回 FakePlayerPlugin 自己的 <code>setTabListVisible</code> 开关。</p>
         <div class="bento-cols">
           <ul>
-            <li>假人排最前，真人在后，补位空行沉底</li>
-            <li>假人的名字、头衔照样套模板</li>
+            <li><code>layout.include-fakes: true</code> 才把假人放进列表</li>
+            <li>放进来的假人沿用 FakePlayerPlugin 的列表名，不套 LinuxTAB 模板</li>
             <li>没装 FakePlayerPlugin 就只列真人，不报错</li>
           </ul>
           <ul>
-            <li>假人移除后列表立刻少一行，空位自动重排</li>
+            <li>开关只影响列表，不影响世界里的假人实体</li>
             <li>在线人数可以按「只算真人 / 算上假人」分别取 <code>%online%</code> 和 <code>%total%</code></li>
             <li>和 LinuxSync 的关服同步不冲突</li>
           </ul>
@@ -337,20 +340,22 @@
            会按各自的刷新节奏互相覆盖。</p>
         <ul>
             <li>表现：列表一会儿是新的、一会儿又变回去</li>
-            <li>表现：头尾面板闪、列数反复横跳</li>
+            <li>表现：头尾面板闪、名字格式反复横跳</li>
             <li>只能留<strong>一个</strong>改玩家列表的插件</li>
         </ul>
       </div>
 
       <div class="card reveal">
         <div class="card-icon">🎨</div>
-        <h3>hex 颜色自动降级</h3>
-        <p>1.12.2 客户端<strong>不支持 16 位 hex</strong>，只认 16 种颜色码。
-           配置里写了 hex 不会报错，插件会算成最接近的 16 色再发下去。</p>
+        <h3>hex 颜色统一折算</h3>
+        <p>1.16+ 客户端本身支持 <code>&lt;#RRGGBB&gt;</code>，但插件在渲染层
+           （<code>Render.hexToLegacy</code>）会先把 hex 折算成最接近的 16 种颜色码再发出去，
+           所以在 1.21.11 上也看不到真正的 hex；老客户端本来也只认 16 色。
+           配置里写 hex 不会报错，只是颜色不会精确。</p>
         <ul>
-            <li><code>&amp;#55FFFF</code> 在 1.12.2 上会退成 <code>&amp;b</code> 一类的颜色</li>
-            <li>渐变、彩虹这类效果只能靠多色码拼接模拟</li>
-            <li>这是客户端限制，不是配置写错了</li>
+            <li><code>&amp;#55FFFF</code> 会被折算成 <code>&amp;b</code> 一类的颜色</li>
+            <li>折算发生在服务端，换客户端版本也不会变</li>
+            <li>这不是配置写错，是插件当前的渲染策略</li>
         </ul>
       </div>
     </div>
@@ -392,9 +397,9 @@
           <tr><th>命令</th><th>说明</th><th>权限</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>/linuxtab info</code></td><td>打印当前布局与联动状态：列数、行数、补位开关、接了哪些插件</td><td><span class="badge badge-op">OP</span></td></tr>
-          <tr><td><code>/linuxtab reload</code></td><td>重载 <code>config.yml</code>，重建布局、空位队伍与头尾面板</td><td><span class="badge badge-op">OP</span></td></tr>
-          <tr><td><code>/linuxtab debug</code></td><td>开关调试日志，打开后每次刷新会打 <code>[布局]</code> / <code>[头尾]</code> 行</td><td><span class="badge badge-op">OP</span></td></tr>
+          <tr><td><code>/linuxtab info</code></td><td>打印条目数、列数、平均延迟、延迟列与补空位开关，以及每个玩家的队伍 / 头衔 / 显示名</td><td><span class="badge badge-op">OP</span></td></tr>
+          <tr><td><code>/linuxtab reload</code></td><td>重载 <code>config.yml</code>，重建玩家列表、延迟列与头尾面板</td><td><span class="badge badge-op">OP</span></td></tr>
+          <tr><td><code>/linuxtab debug</code></td><td>开关调试日志，打开后刷新时会打 <code>[布局]</code> / <code>[头尾]</code> 行</td><td><span class="badge badge-op">OP</span></td></tr>
           <tr><td><code>/ltab</code></td><td>等于 <code>/linuxtab</code>，少打几个字</td><td><span class="badge badge-op">OP</span></td></tr>
           <tr><td><code>/ltabreload</code></td><td>等于 <code>/linuxtab reload</code>，常用所以单独给了个别名</td><td><span class="badge badge-op">OP</span></td></tr>
         </tbody>
@@ -406,7 +411,7 @@
       <div class="tip-body">
         <strong>改完配置一定要 reload</strong>
         LinuxTAB 只在启动和 reload 时读 <code>config.yml</code>。
-        改了列数、头尾文字、动画之后不 reload，客户端看到的一直是旧的。
+        改了头尾文字、名字格式、动画之后不 reload，客户端看到的一直是旧的。
       </div>
     </div>
   </div>
@@ -432,7 +437,7 @@
     <div class="footer-brand">LinuxTAB</div>
     <p>把玩家列表做成真正的展示面板</p>
     <p style="margin-top: 16px; font-size: 13px;">
-      v26.11.9 · Minecraft 1.12.2 · Made with ♥ by Linux582021
+      v26.11.10 · Minecraft 1.21.11 · Made with ♥ by Linux582021
     </p>
     <p style="margin-top: 12px;">
 <a href="index.html">← 插件列表</a>
