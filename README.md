@@ -70,7 +70,7 @@ python -m http.server 8080
 | SizhiAI | 1.2.2 |
 | LinuxSpawn | 26.11.23 |
 | LinuxShop | 26.12.8 |
-| LinuxAPP（插件 + 手机端） | 26.13.73 |
+| LinuxAPP（插件 26.13.74 / 手机端 26.13.75） | 26.13.75 |
 
 ## 4. 发新版本时要改的地方
 
