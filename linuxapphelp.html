@@ -144,7 +144,7 @@
       <li><a href="linuxhelp.html" class="nav-help">综合帮助</a></li>
       <li>
         <a href="http://nalxer.top" target="_blank" rel="noopener noreferrer" class="nav-external">
-          <span class="nav-text">Nalxer 服务器</span>
+          <span class="nav-text">Linalux 服务器</span>
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none"
                stroke="currentColor" stroke-width="2.5"
                stroke-linecap="round" stroke-linejoin="round">
@@ -166,8 +166,8 @@
 
 <section class="page-hero">
   <div class="container">
-    <span class="plug-hero-ver">26.13.74 · Android / iOS</span>
-    <p class="plug-hero-sub" style="margin-top:10px;color:#6b7280;font-size:13px;">本页对应 26.13.74。小节标题里的 1.x / 26.11.x 是「这个功能哪版加的」，功能本身一直在用；已废弃的会明确标出来。</p>
+    <span class="plug-hero-ver">26.13.75 · Android / iOS</span>
+    <p class="plug-hero-sub" style="margin-top:10px;color:#6b7280;font-size:13px;">本页对应 26.13.75。小节标题里的 1.x / 26.11.x 是「这个功能哪版加的」，功能本身一直在用；已废弃的会明确标出来。</p>
     <h1>LinuxAPP 帮助中心</h1>
     <p>安装、配置、接口、App 用法，一页看完</p>
   </div>
@@ -200,7 +200,7 @@
 
 <section class="help-section" id="install">
 
-    <h2><span class="num">0</span>26.13.54 ~ 26.13.74 修了什么</h2>
+    <h2><span class="num">0</span>26.13.54 ~ 26.13.75 修了什么</h2>
     <p>这一轮都是「打完包才发现」的坑，记下来免得以后再踩：</p>
     <table class="help-table">
       <thead><tr><th>问题</th><th>原因</th><th>现在</th></tr></thead>
@@ -231,6 +231,12 @@
   原生 iOS 走同一套逻辑：勾选框在登录按钮正上方，点协议文字用系统浏览器打开，iOS 13 也支持（没用 iOS 14 才有的 <code>Link</code>）。</p>
 </div>
 
+<div class="callout">
+  <b>26.13.75：协议搬到 Linalux 官网，App 改名 Linalux</b>
+  <p>《用户协议》正式版放在官网 <a href="https://nalxer.top/terms.html" target="_blank" rel="noopener">nalxer.top/terms.html</a>，App 里点《用户协议》直接打开这一页；桌面上的图标名也从 LinuxAPP 变成 <b>Linalux</b>。
+  服务端配套把服务器名、封禁页、封禁列表标题里的旧名字一起换掉了。</p>
+</div>
+
 <h2><span class="num">1</span>安装插件</h2>
     <p><b>两个 jar</b>：<b>LinuxAPP.jar</b> 硬依赖 <b>InTheNameOfLinux.jar</b> —— 26.11.11 起 App 的服务端就是直接调 ITNOL 的 API，老版本 ITNOL 缺这些方法会报「服务器没有 ITNOL 插件」，所以两个必须一起换、版本对齐。AuthMe、经济插件、LinuxTeam、LinuxTitle 这些是接上就用，没接就少一块数据，不会报错。</p>
 
@@ -243,7 +249,7 @@
 
     <p>正常启动时控制台会依次打出这几行（装了什么就出现什么，没装的那一项不会打）：</p>
 
-    <div class="code-block"><div>[LinuxAPP] Loading LinuxAPP v 26.13.74</div><div>[LinuxAPP] Enabling LinuxAPP v 26.13.74</div><div>[LinuxAPP] [联动] 已接上 AuthMe —— 用游戏密码登录</div><div>[LinuxAPP] [联动] 已接上 Vault 经济 —— 金币数据</div><div>[LinuxAPP] [联动] 已接上 PlayerPoints —— 点券数据</div><div>[LinuxAPP] [联动] 已接上 InTheNameOfLinux —— 封禁 / 解封</div><div>[LinuxAPP] [联动] 已接上 LinuxTeam 队伍（信息 / 建队 / 加入 / 退出 / 踢人 / 转让）</div><div>[LinuxAPP] [联动] 已接上 LinuxTitle 头衔（列表 / 佩戴）</div><div>[LinuxAPP] [联动] 已接上 ITNOL 禁言判定（App 里发聊天前会先查）</div><div>[LinuxAPP] [联动] 已接上 ITNOL 身份（只用来读身份，旧版本起不再要求 App 里二次验证）</div><div>[LinuxAPP] [联动] 已接上 ITNOL 举报（列表 / 提交 / 接受 / 驳回）</div><div>[LinuxAPP] [联动] 已接上 FakePlayerPlugin 假人（列表 / 召唤 / 移除）</div><div>[LinuxAPP] [联动] 已接上 XlandCore 身份（服主 / 副服主 / 市长 / 协管）</div><div>[LinuxAPP] [联动] 已接上 NalxerLink 1.24.0 —— 安卓客户端发的消息会进公屏，标「FS1安卓端」</div><div>[LinuxAPP] 接口已启动：http://0.0.0.0:49282/api/health（明文直连，手机里填 http://服务器IP:49282 就能用）</div><div>[LinuxAPP] LinuxAPP 已启用 —— 手机 App 接口就绪（AuthMe 登录：是，金币：是，点券：是，封禁：是，队伍：是，头衔：是）</div><div>[LinuxAPP] 聊天通道已开启 —— 游戏里说话会同步到 App，App 发的消息带 [LinuxAPP]  前缀广播进游戏</div><div>[LinuxAPP] 二次身份验证：关闭（旧版本起整套去掉，登录成功直接进主界面）</div><div>[LinuxAPP] 命令控制台 / su 名单：[Linux582021, fs1]（不在名单里的管理员只能封禁 / 惩罚 / 处理举报 / 管假人）</div></div>
+    <div class="code-block"><div>[LinuxAPP] Loading LinuxAPP v 26.13.75</div><div>[LinuxAPP] Enabling LinuxAPP v 26.13.75</div><div>[LinuxAPP] [联动] 已接上 AuthMe —— 用游戏密码登录</div><div>[LinuxAPP] [联动] 已接上 Vault 经济 —— 金币数据</div><div>[LinuxAPP] [联动] 已接上 PlayerPoints —— 点券数据</div><div>[LinuxAPP] [联动] 已接上 InTheNameOfLinux —— 封禁 / 解封</div><div>[LinuxAPP] [联动] 已接上 LinuxTeam 队伍（信息 / 建队 / 加入 / 退出 / 踢人 / 转让）</div><div>[LinuxAPP] [联动] 已接上 LinuxTitle 头衔（列表 / 佩戴）</div><div>[LinuxAPP] [联动] 已接上 ITNOL 禁言判定（App 里发聊天前会先查）</div><div>[LinuxAPP] [联动] 已接上 ITNOL 身份（只用来读身份，旧版本起不再要求 App 里二次验证）</div><div>[LinuxAPP] [联动] 已接上 ITNOL 举报（列表 / 提交 / 接受 / 驳回）</div><div>[LinuxAPP] [联动] 已接上 FakePlayerPlugin 假人（列表 / 召唤 / 移除）</div><div>[LinuxAPP] [联动] 已接上 XlandCore 身份（服主 / 副服主 / 市长 / 协管）</div><div>[LinuxAPP] [联动] 已接上 LinuxLink 1.24.0 —— 安卓客户端发的消息会进公屏，标「FS1安卓端」</div><div>[LinuxAPP] 接口已启动：http://0.0.0.0:49282/api/health（明文直连，手机里填 http://服务器IP:49282 就能用）</div><div>[LinuxAPP] LinuxAPP 已启用 —— 手机 App 接口就绪（AuthMe 登录：是，金币：是，点券：是，封禁：是，队伍：是，头衔：是）</div><div>[LinuxAPP] 聊天通道已开启 —— 游戏里说话会同步到 App，App 发的消息带 [LinuxAPP]  前缀广播进游戏</div><div>[LinuxAPP] 二次身份验证：关闭（旧版本起整套去掉，登录成功直接进主界面）</div><div>[LinuxAPP] 命令控制台 / su 名单：[Linux582021, fs1]（不在名单里的管理员只能封禁 / 惩罚 / 处理举报 / 管假人）</div></div>
 
     <p>哪一行结尾写的是「未检测到」，就是对应的插件没装、没启用或者版本不认识。那一项在 App 里会显示成 <code>—</code>，其余功能照常，不用为了一行日志去折腾服务器。</p>
 
@@ -298,7 +304,7 @@
           <tr><td><code>verify.enabled</code> / <code>verify.players</code></td><td><code>—</code></td><td><strong>已废弃</strong>：26.13 起不再二次验证，用游戏密码登录成功就直接进主界面。这两项只为兼容老配置留着，填什么都不生效。</td></tr>
           <tr><td><code>su.players</code></td><td><code>[Linux582021, fs1]</code></td><td>能碰「命令控制台」和「su（任意命令）」的账号。不在这份名单里的管理员照样能封禁 / 惩罚 / 处理举报 / 管假人，但命令控制台直接返回 <code>403</code>。App 设置里还要再打开「启用 su 控制台」开关才看得见入口。</td></tr>
           <tr><td><code>chat.capture-link</code></td><td><code>true</code></td><td>26.11.14：把 <code>logs/latest.log</code> 里 <code>[App] 名字: 内容</code> 这种广播收进 App 公屏，标「FS1安卓端」。</td></tr>
-          <tr><td><code>chat.link-speakers</code></td><td><code>[app]</code></td><td>认哪些方括号前缀是「安卓端发来的聊天」。默认 <code>app</code>（NalxerLink 的广播前缀）；也可以写 <code>fs1</code>、<code>nalxerlink</code>。</td></tr>
+          <tr><td><code>chat.link-speakers</code></td><td><code>[app]</code></td><td>认哪些方括号前缀是「安卓端发来的聊天」。默认 <code>app</code>（LinuxLink 的广播前缀）；也可以写 <code>fs1</code>、<code>nalxerlink</code>。</td></tr>
           <tr><td><code>features.*</code></td><td>全 <code>true</code></td><td>1.3.0 起的功能开关：<code>chat</code> / <code>team</code> / <code>titles</code> / <code>checkin</code> / <code>report</code> / <code>penalty</code> / <code>fakes</code> / <code>console</code>。关掉后对应接口直接返回 <code>403</code>，App 里那一页也不再出现。</td></tr>
           <tr><td><code>debug</code></td><td><code>false</code></td><td>打开后每个请求都往控制台打一行（路径、耗时、来源 IP），排查连不上时用，平时关着。</td></tr>
         </tbody>
@@ -530,8 +536,9 @@
           <tr><th>平台</th><th>文件</th><th>怎么装</th></tr>
         </thead>
         <tbody>
-          <tr><td>安卓</td><td><code>LinuxAPP-26.13.74.apk</code>（约 3.94 MB）</td><td>传到手机点开装；系统提示「未知来源」时给浏览器一次安装权限</td></tr>
-          <tr><td>iOS</td><td><code>LinuxAPP-26.13.74-ios-native-unsigned.ipa</code>（约 3.35 MB）</td><td>电脑装 <a href="https://sideloadly.io/" target="_blank" rel="noopener">Sideloadly</a>，插上 iPhone，把 ipa 拖进去、填 Apple ID、点 Start</td></tr>
+          <tr><td>安卓</td><td><code>Linalux-26.13.75-android.apk</code>（约 3.9 MB）</td><td>传到手机点开装；系统提示「未知来源」时给浏览器一次安装权限</td></tr>
+          <tr><td>iOS</td><td><code>LinuxAPP-26.13.75-ios-native-unsigned.ipa</code>（约 3.35 MB）</td><td>电脑装 <a href="https://sideloadly.io/" target="_blank" rel="noopener">Sideloadly</a>，插上 iPhone，把 ipa 拖进去、填 Apple ID、点 Start</td></tr>
+          <tr><td>iOS 12</td><td><code>Linalux-26.13.75-ios12-unsigned.ipa</code>（约 16.1 MB）</td><td>给停在 iOS 12 的老机器用，同样是未签名包，Sideloadly 重签后安装</td></tr>
         </tbody>
       </table>
     </div>
@@ -580,8 +587,8 @@
       </div>
     </div>
 
-    <h3>FS1 安卓端（NalxerLink）发的消息也能看见（26.11.14）</h3>
-    <p>如果服务器上装了 <code>NalxerLink</code>（给安卓客户端用的登录 / 聊天接口），那边发的聊天会以
+    <h3>FS1 安卓端（LinuxLink）发的消息也能看见（26.11.14）</h3>
+    <p>如果服务器上装了 <code>LinuxLink</code>（给安卓客户端用的登录 / 聊天接口），那边发的聊天会以
       <code>[App] 用户名: 内容</code> 的形式广播到控制台。<b>这里的用户名就是对方在 FS1 安卓客户端登录时
       填的那个账号</b>（比如 <code>Linux582021</code>），不是固定的「FS1玩家」字样。LinuxAPP 会把这行认出来，
       原样用这个用户名进 App 的「世界」频道，后面标 <b>· FS1安卓端</b>——一眼能分清是 <b>游戏里</b> 说的、
@@ -589,7 +596,7 @@
     <ul>
       <li>开关：<code>chat.capture-link</code>，默认 <code>true</code>；关掉就不再读这类广播。</li>
       <li>前缀名单：<code>chat.link-speakers</code>，默认 <code>[app]</code>。别的客户端广播前缀不是 <code>[App]</code> 的话，把它加进这个列表。</li>
-      <li>实现方式：只读 <code>logs/latest.log</code>，不碰 NalxerLink 本身，那个插件怎么升级都行。</li>
+      <li>实现方式：只读 <code>logs/latest.log</code>，不碰 LinuxLink 本身，那个插件怎么升级都行。</li>
     </ul>
 
     <h3>在 App 里管 Linux 系插件（1.7.0）</h3>
@@ -663,7 +670,15 @@
   </section>
 
 <section class="help-section" id="whatsnew">
-    <h2><span class="num">7</span>26.13.74 更新说明</h2>
+    <h2><span class="num">7</span>26.13.75 更新说明</h2>
+    <p>26.13.75 这一版三件事：<b>协议搬到 Linalux 官网</b>、<b>App 名字统一成 Linalux</b>、<b>服务端顺带把品牌字样全换掉</b>。</p>
+    <ul>
+      <li><b>协议位置</b>：点《用户协议》现在打开 <a href="https://nalxer.top/terms.html" target="_blank" rel="noopener">nalxer.top/terms.html</a> —— 协议正式落在 Linalux 官网上，不在插件文档站了。</li>
+      <li><b>App 名字</b>：桌面图标名、任务栏标题、窗口标题统一显示 <b>Linalux</b>，不再是 LinuxAPP；安卓 <code>app_name</code>、iOS <code>CFBundleDisplayName</code> 都改了。</li>
+      <li><b>服务端品牌</b>：LinuxAPP 插件给 App 返回的服务器名是 <code>Linalux</code>，ITNOL 的自定义封禁页、封禁列表标题也都改成 Linalux。</li>
+      <li><b>版本号</b>：三端统一 26.13.75（安卓 / iOS 12 HTML 版 / iOS 原生版），服务端插件仍是 26.13.74。</li>
+    </ul>
+    <h3>26.13.74：登录前必须勾选《用户协议》</h3>
     <p>26.13.74 只做一件事：<b>登录前必须阅读并勾选《用户协议》</b>。</p>
     <ul>
       <li><b>勾选框</b>：登录框下面多了一行「我已阅读并同意《用户协议》」。没勾之前登录按钮是灰的、点不动；勾上立刻可点，取消勾选又变灰。</li>
@@ -676,7 +691,7 @@
     <ul>
       <li><b>队伍「领地共享」</b>：队伍卡片里，「队伍申请」下面多了一个开关。打开后，队长和每个队员名下的 Residence 领地会对全队开放 17 项基础权限（建造、破坏、使用、容器、按钮、拉杆、中继器、门、压力板、音符盒、附魔、酿造、铁砧、蛋糕、龙蛋、床、工作台）；关掉就把这些权限收回。有人入队、退队、被踢，都会自动补上或收回。</li>
       <li><b>必须先开「队伍申请」</b>：没开进队验证时，这个开关是灰的，点不动，下面写着「需要先打开上面的「队伍申请」」。这样不会出现「谁都能进队、顺手把领地也交出去」。</li>
-      <li><b>插件改名 LinuxAPP</b>：jar 从 <code>LinuxAPP.jar</code> 改成 <code>LinuxAPP.jar</code>，命令用 <code>/linuxapp</code>（<code>/linuxapp</code> 也还能用）。第一次启动会自动把 <code>plugins/LinuxAPP</code> 里的配置、登录记录、队伍申请搬到 <code>plugins/LinuxAPP</code>，旧的不用手动删。</li>
+      <li><b>插件改名 LinuxAPP</b>：jar 统一叫 <code>LinuxAPP.jar</code>，命令用 <code>/linuxapp</code>。第一次启动会自动把旧插件目录里的配置、登录记录、队伍申请搬到 <code>plugins/LinuxAPP</code>，旧的不用手动删。</li>
       <li><b>装两个 jar 才完整</b>：<code>LinuxAPP.jar</code> + <code>InTheNameOfLinux.jar</code> 一起放进 plugins。LinuxAPP 硬依赖 ITNOL，少了它不会启动。</li>
       <li><b>领地共享靠的是命令 + 存档</b>：不直接调 Residence 的 Java 接口（它把 WorldGuard / Kingdoms 写进了类里，服务器没装就崩），改成读 <code>plugins/Residence/Save/Worlds</code> 找归属、用控制台 <code>resadmin pset</code> 改权限，所以服务器不需要额外装 WorldGuard。</li>
     </ul>
@@ -694,7 +709,7 @@
       <li><b>ITNOL 回到插件管理</b>：InTheNameOfLinux 现在出现在「插件联动」和插件管理里，但它的配置、启停、重载只有 <code>Linux582021</code> 能用，别人看到的是灰按钮。</li>
       <li><b>主题</b>：更多页 →「显示」→「主题」，点开是二级菜单。风格可选 <b>默认</b> 和 <b>Miuix</b>（大圆角、无边框卡片、胶囊按钮、浅底输入框）；颜色可选 天蓝色 / 淡粉色 / 淡绿色 / 古董白 / 黑色 / 灰色，默认天蓝色，深色模式会自动换成对应的深色版本。选完立刻生效并记在本地。</li>
       <li><b>聊天实时刷新</b>：服务端 <code>/api/chat</code> 原来返回的是全局最后一条消息的 id，游标会被别的频道推过去；重启后 id 又从 1 重来，旧游标就永远查不到新消息。现在返回本次实际最后一条的 id，并在游标跑飞时回 <code>reset</code> 让客户端重拉。App 里聊天页改成 2 秒一轮、8 秒卡死自愈、切到后台再回来立刻刷一次，<b>每次切页也会重拉该页数据</b>。</li>
-      <li><b>只认 <code>[APP]</code> 日志</b>：<code>[NalxerLink] [Link] 有效 token：0</code> 这种插件自身的运行日志不会再被当成玩家发言，只把 <code>[APP] 玩家名：内容</code> 当成 FS1 安卓端的消息。</li>
+      <li><b>只认 <code>[APP]</code> 日志</b>：<code>[LinuxLink] [Link] 有效 token：0</code> 这种插件自身的运行日志不会再被当成玩家发言，只把 <code>[APP] 玩家名：内容</code> 当成 FS1 安卓端的消息。</li>
       <li><b>执行人写 APP端</b>：从 App 里做的举报受理/驳回、禁言/禁止移动/禁止交互/全部禁止、封禁/解封，记录里的执行人是 <code>APP端（用户名）</code>；在游戏里做的保持原样。</li>
       <li><b>队伍离线可用</b>：人不在游戏里也能建队 / 加入 / 退出 / 踢人 / 转让 / 解散 —— 之前只要离线，所有队伍按钮都回一句「你现在不在游戏里」。</li>
       <li><b>队伍管理补齐</b>：邀请、改队标、队伍聊天开关、转让队长、踢人、解散；多队玩家每张卡片上的按钮只对那一支队生效。</li>
@@ -702,8 +717,8 @@
       <li><b>玩家详情单独一页</b>：搜索框里点「详情」直接进详情页，左上角有返回，不再挤在管理页下面。</li>
       <li><b>设置页分组</b>：账号 / 显示 / 管理 / 接口地址 / 插件联动 / 关于软件 / 退出登录，版本号和作者只在「关于软件」和页面最底下出现一次。</li>
       <li><b>权限收紧</b>：普通玩家看不到「改 Linux 系插件配置文件」的入口。</li>
-      <li><b>26.11.14 NalxerLink 的安卓消息进公屏</b>：装了 <code>NalxerLink</code> 的服务器，安卓客户端（FS1 安卓端）发的聊天会出现在 App 的「世界」频道，名字后面标「· FS1安卓端」，和游戏发言、App 发言一眼分清。只在服务端读日志，不改 NalxerLink；开关 <code>chat.capture-link</code>，前缀名单 <code>chat.link-speakers</code>。</li>
-      <li><b>26.11.12 队伍 / 转账 / 聊天</b>：加入队伍成功却弹「加入失败」已修（LinuxTeam 的 <code>join</code> 是 void，以前把 null 当 false）；接上 <b>NalxerECO</b> 的转账，聊天输入框旁边多一个「转账」按钮，金币走 Vault、点券走 PlayerPoints，规则和税都沿用那个插件的实现；聊天重复显示修好（服务端 1.5 秒内同一句只存一次，App 端按消息 id 去重、请求串行，不再丢最新一条）；有人上线/下线时公屏中间出现灰条提示；在线玩家点「管理」直接进详情页。</li>
+      <li><b>26.11.14 LinuxLink 的安卓消息进公屏</b>：装了 <code>LinuxLink</code> 的服务器，安卓客户端（FS1 安卓端）发的聊天会出现在 App 的「世界」频道，名字后面标「· FS1安卓端」，和游戏发言、App 发言一眼分清。只在服务端读日志，不改 LinuxLink；开关 <code>chat.capture-link</code>，前缀名单 <code>chat.link-speakers</code>。</li>
+      <li><b>26.11.12 队伍 / 转账 / 聊天</b>：加入队伍成功却弹「加入失败」已修（LinuxTeam 的 <code>join</code> 是 void，以前把 null 当 false）；接上 <b>LinuxECO</b> 的转账，聊天输入框旁边多一个「转账」按钮，金币走 Vault、点券走 PlayerPoints，规则和税都沿用那个插件的实现；聊天重复显示修好（服务端 1.5 秒内同一句只存一次，App 端按消息 id 去重、请求串行，不再丢最新一条）；有人上线/下线时公屏中间出现灰条提示；在线玩家点「管理」直接进详情页。</li>
           <li><b>26.11.11 硬依赖 ITNOL</b>：举报 / 惩罚 / 封禁 / 身份验证以前靠反射猜方法名，线上 ITNOL 版本一对不上就报「服务器没有 ITNOL 插件」，已处理的举报也读不出来。现在 plugin.yml 写死 <code>depend: [InTheNameOfLinux]</code>，代码直接调 <code>ReportManager</code> / <code>LinuxPenalty</code> / <code>BanManager</code> / <code>LoginManager</code>，缺插件直接不启动并说明原因。</li>
       <li><b>26.11.10 我的页加了举报</b>：以前只有管理员能在管理页看举报，普通玩家既没地方提交、也看不到自己举报的结果。现在「我的」页有一张「举报玩家」卡：填 ID 和理由就能提交，下面按时间列出自己的举报，已处理的会写受理还是驳回、谁处理、备注是什么。</li>
       <li><b>26.11.9 补两处点击</b>：队伍卡片上的按钮（邀请 / 改队标 / 队伍聊天开关 / 转让 / 踢人 / 解散 / 退出）之前按了没反应，是点击事件的匹配列表里漏了这几个按钮；玩家详情页里开惩罚提示「先选一个玩家」，是详情搬成独立页后还去旧位置找名字。</li>
@@ -785,7 +800,7 @@
                 <section class="help-section" id="ios12">
                   <h2>iOS 12 老系统版（26.12.2 起）</h2>
                   <ul class="news">
-                    <li>下载页多了一个 <code>Nalxer-26.12.6-ios12-unsigned.ipa</code>，最低 <b>iOS 12.0</b>，给 iPhone 6 / 6 Plus / 5s / iPad 4 这类老机器用。</li>
+                    <li>下载页多了一个 <code>Linalux-26.12.6-ios12-unsigned.ipa</code>，最低 <b>iOS 12.0</b>，给 iPhone 6 / 6 Plus / 5s / iPad 4 这类老机器用。</li>
                     <li>它用的是 Capacitor 3.9.0（新版框架最低要 iOS 13），前端和主版本是<strong>同一套</strong> <code>mobile/www</code>，功能没有删减。</li>
                     <li>包体约 16.0 MB，因为 Swift 运行库一起打进去了；新系统版仍是 1.12 MB。</li>
                     <li>老系统的 WebKit 没有 flex gap，包里带 <code>legacy.js</code> / <code>legacy.css</code>：检测到不支持就自动用外边距补间距，并把 <code>-webkit-sticky</code>、惯性滚动补上。</li>
@@ -1303,7 +1318,7 @@
     <div class="footer-brand">LinuxAPP 帮助</div>
     <p>安装、配置、接口、App 用法，一页看完</p>
     <p style="margin-top: 16px; font-size: 13px;">
-      v 26.13.74 · Android / iOS · Made with ♥ by Linux582021
+      v 26.13.75 · Android / iOS · Made with ♥ by Linux582021
     </p>
     <p style="margin-top: 12px;">
 <a href="index.html">← 插件列表</a>
@@ -1312,7 +1327,7 @@
         &nbsp;·&nbsp;
 <a href="linuxhelp.html">综合帮助</a>
         &nbsp;·&nbsp;
-<a href="http://nalxer.top" target="_blank" rel="noopener noreferrer">Nalxer 服务器 → nalxer.top</a>
+<a href="http://nalxer.top" target="_blank" rel="noopener noreferrer">Linalux 服务器 → nalxer.top</a>
     </p>
   </div>
 </footer>
