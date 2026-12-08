@@ -2,7 +2,9 @@
 (function () {
   'use strict';
 
-  var DEFAULT_SERVER = 'http://aam.rainplay.cn:49282';
+  var DEFAULT_SERVER = 'https://api.nalxer.top:49283';
+
+  var TERMS_URL = 'https://linux.nalxer.top/terms.html';
 
   var LS = {
     server: 'nalxer.server',
@@ -45,6 +47,10 @@
     lastAdminTab: 'player',
     me: null,
     chatLast: 0,
+    muted: false,
+    muteLeft: 0,
+    mutePermanent: false,
+    muteTick: 0,
     chatMsgs: [],
     chatChannel: 'world',
     chatScrollPending: false,
@@ -149,6 +155,7 @@
     state.myTeams = [];
     state.reports = [];
     persist();
+    cryptoInit();
     renderServersUi();
     if (!state.token) {
       showLogin();
@@ -307,46 +314,207 @@
 
   // ── 请求 ─────────────────────────────────────────────
 
+
+  // ── 端到端附加加密（TLS 之上再套一层 AES-GCM）────────────
+  var CRYPTO_SESSION = { ready: false, id: null, key: null };
+
+  function b64FromBytes(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function bytesFromB64(b64) {
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function cryptoUsable() {
+    // 不再要求 https：App 的页面来自 localhost / capacitor://，属于安全上下文，
+    // 即使接口是 http 也能用 WebCrypto 做应用层加密（服务器端 require-encryption 会强制）
+    return typeof crypto !== 'undefined' && !!crypto.subtle;
+  }
+
+  var CRYPTO_TRIED = false;
+  var CRYPTO_PENDING = null;
+  var CRYPTO_WARNED = false;
+  var SERVER_INFO = { version: '', enc: null };
+  var cryptoLastError = '';
+
+  function cryptoInit() {
+    CRYPTO_SESSION.ready = false;
+    CRYPTO_TRIED = true;
+    cryptoLastError = '';
+    if (!cryptoUsable()) { cryptoLastError = '这个 WebView 不支持 WebCrypto（crypto.subtle 不可用）'; return Promise.resolve(false); }
+    var base = state.server;
+    // 每次连接现生成一对 RSA 密钥（只留在内存里），断线重连就是全新密钥。
+    var pair = crypto.subtle.generateKey(
+      { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+      false, ['encrypt', 'decrypt']);
+    return pair.then(function (kp) {
+      return crypto.subtle.exportKey('spki', kp.publicKey).then(function (der) {
+        var id = '';
+        var rnd = new Uint8Array(8);
+        crypto.getRandomValues(rnd);
+        for (var i = 0; i < rnd.length; i++) id += ('0' + rnd[i].toString(16)).slice(-2);
+        return fetch(base + '/api/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: id, pub: b64FromBytes(new Uint8Array(der)) })
+        }).then(function (r2) { return r2.text(); }).then(function (t2) {
+          var d = null;
+          try { d = JSON.parse(t2); } catch (e) { d = null; }
+          if (!d || !d.ok || !d.key) { cryptoLastError = '服务端没有返回会话密钥'; return false; }
+          return crypto.subtle.decrypt({ name: 'RSA-OAEP' }, kp.privateKey, bytesFromB64(d.key).buffer)
+            .then(function (raw) {
+              return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt'])
+                .then(function (key) {
+                  CRYPTO_SESSION.id = id;
+                  CRYPTO_SESSION.key = key;
+                  CRYPTO_SESSION.ready = true;
+                  return true;
+                });
+            });
+        });
+      });
+    })
+      .catch(function (e) {
+        cryptoLastError = '握手失败：' + ((e && e.message) ? e.message : e);
+        return false;
+      });
+  }
+
+  function cryptoEncrypt(text) {
+    var iv = new Uint8Array(12);
+    crypto.getRandomValues(iv);
+    return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, CRYPTO_SESSION.key, new TextEncoder().encode(text))
+      .then(function (ct) {
+        var all = new Uint8Array(iv.length + ct.byteLength);
+        all.set(iv, 0);
+        all.set(new Uint8Array(ct), iv.length);
+        return b64FromBytes(all);
+      });
+  }
+
+  function cryptoDecrypt(b64) {
+    var raw = bytesFromB64(b64);
+    var iv = raw.slice(0, 12);
+    var ct = raw.slice(12);
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, CRYPTO_SESSION.key, ct)
+      .then(function (pt) { return new TextDecoder().decode(pt); });
+  }
+
+  function ensureCrypto() {
+    if (CRYPTO_SESSION.ready) return Promise.resolve(true);
+    if (CRYPTO_PENDING) return CRYPTO_PENDING;
+    CRYPTO_PENDING = cryptoInit().then(function (ok) {
+      CRYPTO_PENDING = null;
+      renderCryptoStatus();
+      return ok;
+    }, function () {
+      CRYPTO_PENDING = null;
+      return false;
+    });
+    return CRYPTO_PENDING;
+  }
+
   function api(path, opts) {
+    // 登录前不加密（也不握手）：只有拿到 token 之后才走加密通道
+    if (!state.token) return apiOnce(path, opts);
+    return ensureCrypto().then(function () {
+      return apiOnce(path, opts);
+    }).catch(function (err) {
+      // 服务端重启 / 会话过期：重新握手，重试一次（不要把这个当成业务错误弹给用户）
+      if (err && (err.status === 409 || err.code === 'session_expired' || (err.status === 426 && CRYPTO_TRIED))) {
+        CRYPTO_TRIED = false;
+        CRYPTO_SESSION.ready = false;
+        return ensureCrypto().then(function () {
+          return apiOnce(path, opts);
+        });
+      }
+      if (err && err.status === 426 && !CRYPTO_WARNED) {
+        CRYPTO_WARNED = true;
+        try {
+          toast('这台设备没能建立加密通道，已改用明文连接' + (cryptoLastError ? '（' + cryptoLastError + '）' : ''));
+        } catch (e0) {}
+      }
+      throw err;
+    });
+  }
+
+  function apiOnce(path, opts) {
     opts = opts || {};
     var url = state.server + path;
     var headers = { 'Accept': 'application/json' };
     if (opts.body != null) headers['Content-Type'] = 'application/json';
     if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+    var useEnc = CRYPTO_SESSION.ready && !!CRYPTO_SESSION.id;
+    if (!useEnc && CRYPTO_TRIED) headers['X-No-Enc'] = '1';
+    if (useEnc) {
+      headers['X-Session'] = CRYPTO_SESSION.id;
+      headers['X-Enc'] = '1';
+    }
 
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 10000) : 0;
 
-    return fetch(url, {
-      method: opts.method || (opts.body != null ? 'POST' : 'GET'),
-      headers: headers,
-      body: opts.body != null ? JSON.stringify(opts.body) : undefined,
-      signal: ctrl ? ctrl.signal : undefined
-    }).then(function (r) {
-      if (timer) clearTimeout(timer);
-      return r.text().then(function (txt) {
-        var data = null;
-        try { data = txt ? JSON.parse(txt) : {}; } catch (e) { data = { ok: false, message: '服务器返回的不是 JSON' }; }
-        if (r.status === 401) {
-          if (data && data.message) { state.kicked = data.message; }
-          else if (data && data.code === 'session_kicked') { state.kicked = '这个账号已在另一台设备登录'; }
-          if (!opts.quiet) { logout(true); }
-          var e401 = new Error((data && data.message) || '登录已过期，请重新登录');
-          e401.status = 401;
-          throw e401;
-        }
-        return { status: r.status, data: data };
+    var bodyPromise;
+    if (opts.body != null) {
+      var raw = JSON.stringify(opts.body);
+      bodyPromise = useEnc ? cryptoEncrypt(raw) : Promise.resolve(raw);
+    } else {
+      bodyPromise = Promise.resolve(null);
+    }
+
+    return bodyPromise.then(function (payload) {
+      return fetch(url, {
+        method: opts.method || (opts.body != null ? 'POST' : 'GET'),
+        headers: headers,
+        body: payload == null ? undefined : payload,
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        if (timer) clearTimeout(timer);
+        var encResp = r.headers.get('X-Enc') === '1';
+        return r.text().then(function (txt) {
+          var after = encResp && txt ? cryptoDecrypt(txt) : Promise.resolve(txt);
+          return after.then(function (plain) {
+            var data = null;
+            try { data = plain ? JSON.parse(plain) : {}; } catch (e) { data = { ok: false, message: '服务器返回的不是 JSON' }; }
+            if (r.status === 409 && data && data.code === 'session_expired') {
+              var e409 = new Error(data.message || '加密会话失效了，正在重新连接');
+              e409.status = 409;
+              e409.code = 'session_expired';
+              throw e409;
+            }
+            if (r.status === 426) {
+              var why = cryptoLastError ? ('（本机握手失败：' + cryptoLastError + '）') : '';
+              var e426 = new Error(((data && data.message) || '这个接口只接受加密请求') + why);
+              e426.status = 426;
+              throw e426;
+            }
+            if (r.status === 401) {
+              if (data && data.message) { state.kicked = data.message; }
+              else if (data && data.code === 'session_kicked') { state.kicked = '这个账号已在另一台设备登录'; }
+              if (!opts.quiet) { logout(true); }
+              var e401 = new Error((data && data.message) || '登录已过期，请重新登录');
+              e401.status = 401;
+              throw e401;
+            }
+            return { status: r.status, data: data };
+          });
+        });
       });
     }).catch(function (err) {
       if (timer) clearTimeout(timer);
       if (err && err.name === 'AbortError') {
         throw new Error('连接超时：' + url + '（10 秒没响应，多半是端口没放行或被防火墙挡了）');
       }
-      // 服务器已经说清楚原因了（密码不对 / 要验证 / 没权限），原样抛给界面
       if (err && (err.status || err.needVerify)) throw err;
-      if (err && err.message && err.message.indexOf('登录已过期') >= 0) throw err;
-      if (err && err.message && err.message.indexOf('连接超时') >= 0) throw err;
-      throw new Error('连不上 ' + url + ' —— 看这几点：服务器开着吗 / 云服务器安全组放行这个端口了吗 / plugins 里有没有 LinuxAPP');
+      if (err && err.message && (err.message.indexOf('登录已过期') >= 0 || err.message.indexOf('连接超时') >= 0 || err.message.indexOf('加密通道') >= 0)) throw err;
+      if (err && err.message && err.message.indexOf('解密') >= 0) throw err;
+      throw new Error('连不上 ' + url + ' —— 看这几点：服务器开着吗 / 防火墙放行这个端口了吗 / 地址写得对吗（默认 http://IP:49282）');
     });
   }
 
@@ -381,7 +549,15 @@
       .then(function (res) {
         var v = '';
         try { v = JSON.parse(res.body).version || ''; } catch (e) {}
-        box.textContent = '连接成功：HTTP ' + res.code + (v ? '，服务端版本 ' + v : '') + NL + '地址 ' + url;
+        box.textContent = '连接成功：HTTP ' + res.code + (v ? '，服务端版本 ' + v : '') + NL + '地址 ' + url + NL + '正在测试加密通道…';
+        var keep = state.server;
+        state.server = url;
+        CRYPTO_TRIED = false;
+        CRYPTO_SESSION.ready = false;
+        return ensureCrypto().then(function (ok) {
+          state.server = keep;
+          box.textContent += NL + (ok ? '加密通道：已建立（AES-256-GCM）' : ('加密通道：失败 — ' + (cryptoLastError || '未知原因')));
+        });
       })
       .catch(function (e) {
         if (timer) clearTimeout(timer);
@@ -401,9 +577,65 @@
       });
   }
 
+  // ── 用户协议（登录前必须勾选） ─────────────────────
+  function agreedTerms() {
+    var box = $('f-agree');
+    return !!(box && box.checked);
+  }
+
+  function syncTermsGate() {
+    var btn = $('btn-login');
+    if (!btn) return;
+    // 登录中不抢按钮状态：doLogin 自己会临时禁用
+    if (btn.textContent === '登录中…') return;
+    btn.disabled = !agreedTerms();
+  }
+
+  function openTerms() {
+    var modal = $('terms-modal');
+    var frame = $('terms-frame');
+    if (!modal) return;
+    if (frame && frame.getAttribute('src') === 'about:blank') {
+      frame.setAttribute('src', TERMS_URL);
+    }
+    modal.classList.remove('hidden');
+  }
+
+  function closeTerms() {
+    var modal = $('terms-modal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  function bindTerms() {
+    var box = $('f-agree');
+    if (box) {
+      box.addEventListener('change', syncTermsGate);
+      syncTermsGate();
+    }
+    if ($('link-terms')) {
+      $('link-terms').addEventListener('click', function (e) {
+        e.preventDefault();
+        openTerms();
+      });
+    }
+    if ($('btn-terms-close')) $('btn-terms-close').addEventListener('click', closeTerms);
+    if ($('terms-open')) {
+      $('terms-open').addEventListener('click', function (e) {
+        // 能开系统浏览器就交给系统，开不了就留在弹层里看
+        var w = window.open(TERMS_URL, '_blank');
+        if (w) e.preventDefault();
+      });
+    }
+  }
+
   function doLogin() {
     var btn = $('btn-login');
     var err = $('login-err');
+    if (!agreedTerms()) {
+      err.textContent = '请先阅读并勾选《用户协议》';
+      err.classList.remove('hidden');
+      return;
+    }
     err.classList.add('hidden');
     state.server = normServer($('f-server').value);
     var name = $('f-name').value.trim();
@@ -440,8 +672,8 @@
       err.textContent = e.message;
       err.classList.remove('hidden');
     }).then(function () {
-      btn.disabled = false;
       btn.textContent = '登录';
+      btn.disabled = !agreedTerms();
     });
   }
 
@@ -460,11 +692,52 @@
     el.classList.remove('hidden');
   }
 
-  function logout(silent) {
-    if (!silent && state.token) {
-      // 告诉服务端「我退了」，另一台设备才能立刻登录
-      api('/api/logout', { body: {}, quiet: true }).catch(function () {});
+  /**
+   * 退出时把服务端令牌释放掉（另一台设备才能立刻登录）。
+   * 先走加密通道：服务端开了 strict-encryption 也能过；失败再补一次明文（带 X-No-Enc）。
+   * 整个释放过程最多等 1.5 秒，超时就先本地退出，不卡界面。
+   */
+  function releaseSession(done) {
+    if (!state.token || !state.server) { done(); return; }
+    var tok = state.token;
+    var base = String(state.server).replace(/\/+$/, '');
+    var finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      done();
     }
+    setTimeout(finish, 1500);
+    function plain() {
+      try {
+        fetch(base + '/api/logout', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + tok,
+            'Content-Type': 'application/json',
+            'X-No-Enc': '1'
+          },
+          body: '{}',
+          cache: 'no-store',
+          keepalive: true
+        }).then(finish).catch(finish);
+      } catch (e) {
+        finish();
+      }
+    }
+    try {
+      api('/api/logout', { body: {}, quiet: true }).then(finish).catch(plain);
+    } catch (e) {
+      plain();
+    }
+  }
+
+  function logout(silent) {
+    if (silent) { clearLogout(); return; }
+    releaseSession(clearLogout);
+  }
+
+  function clearLogout() {
     state.token = '';
     state.name = '';
     state.takeover = false;
@@ -511,6 +784,19 @@
     if (!el) return;
     if (!state.canManage) { el.textContent = '无'; return; }
     el.textContent = state.moderatorOnly ? '有（协管）' : '有';
+  }
+
+  function renderCryptoStatus() {
+    var el = $('set-enc');
+    if (el) {
+      if (CRYPTO_SESSION.ready) el.textContent = '已加密（AES-256-GCM）';
+      else if (CRYPTO_TRIED) el.textContent = '未加密（明文）' + (cryptoLastError ? '·' + cryptoLastError : '');
+      else el.textContent = '检查中…';
+    }
+    var ver = $('set-server-ver');
+    if (ver) {
+      ver.textContent = SERVER_INFO.version ? ('LinuxAPP ' + SERVER_INFO.version) : 'LinuxAPP —';
+    }
   }
 
   function applyRole(role, caps) {
@@ -684,6 +970,8 @@
     else if (page === 'pdetail' && state.detailName) playerDetail(state.detailName, true);
     else if (page === 'more') {
       loadMe();
+      loadServerInfo();
+      renderCryptoStatus();
       if (state.admin) loadStatus();
     }
   }
@@ -977,6 +1265,14 @@
     return (Math.round(v * 10) / 10) + ' 小时';
   }
 
+  function loadServerInfo() {
+    return api('/api/health', { quiet: true }).then(function (r) {
+      var d = (r && r.data) || {};
+      if (d.version) SERVER_INFO.version = d.version;
+      renderCryptoStatus();
+    }).catch(function () {});
+  }
+
   function loadMe() {
     api('/api/me').then(function (r) {
       var d = r.data || {};
@@ -994,6 +1290,7 @@
         switchPage(want);
       }
       applyOwnerPanels();
+      applyMute(d);
       state.me = d.data;
       renderMe(d.data);
       renderIdentity(d.data);
@@ -1275,6 +1572,7 @@
       var d = r.data || {};
       if (!d.ok) return;
       $('chat-online').textContent = (d.online || 0) + ' 人在线';
+      applyMute(d);
       state.chatFetchFailed = false;
       // 服务器重启过（id 从头开始）：之前攒的全作废，从 0 重来
       if (d.reset) {
@@ -1353,6 +1651,58 @@
     return (state.myTeams || []).filter(function (t) { return t.chatOn !== false; });
   }
 
+  // ── 禁言：游戏里被禁言，App 里也不能说话 ──────────────
+  function applyMute(src) {
+    if (!src) return;
+    if (typeof src.muted !== 'undefined') state.muted = src.muted === true;
+    if (typeof src.muteLeft !== 'undefined') state.muteLeft = Number(src.muteLeft) || 0;
+    if (typeof src.mutePermanent !== 'undefined') state.mutePermanent = src.mutePermanent === true;
+    if (state.muted && !state.mutePermanent && state.muteLeft > 0) {
+      state.muteUntil = Date.now() + state.muteLeft * 1000;
+    } else {
+      state.muteUntil = 0;
+    }
+    renderMute();
+  }
+
+  function muteLeftNow() {
+    if (state.mutePermanent) return -1;
+    if (!state.muteUntil) return state.muteLeft;
+    var left = Math.round((state.muteUntil - Date.now()) / 1000);
+    if (left <= 0) { state.muted = false; state.muteUntil = 0; return 0; }
+    return left;
+  }
+
+  function muteLeftText(sec) {
+    if (sec < 0) return '永久';
+    if (sec >= 3600) {
+      var h = Math.floor(sec / 3600), m = Math.ceil((sec % 3600) / 60);
+      return h + ' 小时' + (m ? ' ' + m + ' 分钟' : '');
+    }
+    if (sec >= 60) {
+      var mm = Math.floor(sec / 60), ss = sec % 60;
+      return mm + ' 分' + (ss ? ' ' + ss + ' 秒' : '');
+    }
+    return sec + ' 秒';
+  }
+
+  function renderMute() {
+    var box = $('chat-muted');
+    if (!box) return;
+    if (!state.muted) {
+      box.classList.add('hidden');
+      var bar0 = document.querySelector('.chat-input-bar');
+      if (bar0) bar0.classList.remove('hidden');
+      renderChatChannels();
+      return;
+    }
+    var left = muteLeftNow();
+    box.textContent = left < 0 ? '你已被禁言，剩余时间：永久' : '你已被禁言，剩余时间：' + muteLeftText(left);
+    box.classList.remove('hidden');
+    var bar = document.querySelector('.chat-input-bar');
+    if (bar) bar.classList.add('hidden');
+  }
+
   function renderChatChannels() {
     // 队长关掉的队伍聊天，对应的队伍频道要整段消失
     var usable = chatTeams();
@@ -1373,7 +1723,7 @@
     $('chat-title').textContent = manage ? '队伍' : (team ? '队伍频道' : '服务器公屏');
     $('f-chat').placeholder = team ? '和队友说点什么…' : '说点什么…';
     $('chat-list').classList.toggle('hidden', manage);
-    document.querySelector('.chat-input-bar').classList.toggle('hidden', manage);
+    document.querySelector('.chat-input-bar').classList.toggle('hidden', manage || state.muted);
     if ($('chat-team-view')) $('chat-team-view').classList.add('hidden');
     if ($('team-manage')) $('team-manage').classList.toggle('hidden', !manage);
     if ($('chat-online')) $('chat-online').classList.toggle('hidden', manage);
@@ -1633,7 +1983,8 @@
         (m.source === 'link' ? ' link' : '');
       // 控制台发的话名字本来就是「控制台」，别再重复一次
       var tag = m.source === 'console' ? '' :
-        (m.source === 'link' ? ' · FS1安卓端' : (m.source === 'app' ? ' · App' : ' · 游戏'));
+        (m.source === 'link' ? ' · FS1安卓端' : (m.source === 'app' ? ' · App' :
+        (m.source === 'SizhiAI' ? ' · SizhiAI' : ' · 游戏')));
       var t = new Date(m.time || Date.now());
       var when = pad(t.getHours()) + ':' + pad(t.getMinutes());
       return '<div class="' + cls + (fresh ? ' fresh' : '') + '">' +
@@ -1730,6 +2081,7 @@
   }
 
   function sendChat() {
+    if (state.muted) { renderMute(); toast('你已被禁言，现在不能说话'); return; }
     state.chatScrollPending = true;
     var input = $('f-chat');
     var text = input.value.trim();
@@ -2530,7 +2882,15 @@
 
   // ── 定时刷新 ─────────────────────────────────────────
 
+  function startMuteTicker() {
+    if (state.muteTick) return;
+    state.muteTick = setInterval(function () {
+      if (state.muted) renderMute();
+    }, 1000);
+  }
+
   function startTimers() {
+    startMuteTicker();
     stopTimers();
     state.timer = setInterval(function () {
       if (state.page === 'me') { loadMe(); loadMyReports(); }
@@ -2577,6 +2937,7 @@
 
   function bind() {
     $('btn-login').addEventListener('click', doLogin);
+    bindTerms();
     if ($('btn-diag')) $('btn-diag').addEventListener('click', diagServer);
     $('f-pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
     $('btn-refresh').addEventListener('click', function () {
@@ -2859,6 +3220,7 @@
   function boot() {
     initTheme();
     bind();
+    cryptoInit();
     measureTopbar();
     wrapSegs();
     setTimeout(updateSegArrows, 320);
