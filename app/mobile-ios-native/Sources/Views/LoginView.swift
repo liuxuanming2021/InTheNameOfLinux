@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct LoginView: View {
     @EnvironmentObject var store: AppState
@@ -53,10 +54,17 @@ struct LoginView: View {
                             Text("我已阅读并同意")
                                 .font(.system(size: 13))
                                 .foregroundColor(DS.text2)
-                            Link("《用户协议》",
-                                 destination: URL(string: "https://linux.nalxer.top/terms.html")!)
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundColor(store.accent.color)
+                            // 部署目标是 iOS 13，Link 要 14+，这里用 UIApplication.open 保证老系统也能跳
+                            Button {
+                                if let url = URL(string: "https://linux.nalxer.top/terms.html") {
+                                    UIApplication.shared.open(url)
+                                }
+                            } label: {
+                                Text("《用户协议》")
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundColor(store.accent.color)
+                            }
+                            .buttonStyle(.plain)
                         }
                         .padding(.top, 1)
 
