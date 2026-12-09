@@ -166,8 +166,8 @@
 
 <section class="page-hero">
   <div class="container">
-    <span class="plug-hero-ver">26.13.78 · Android / iOS</span>
-    <p class="plug-hero-sub" style="margin-top:10px;color:#6b7280;font-size:13px;">本页对应 26.13.78。小节标题里的 1.x / 26.11.x 是「这个功能哪版加的」，功能本身一直在用；已废弃的会明确标出来。</p>
+    <span class="plug-hero-ver">26.13.79 · Android / iOS</span>
+    <p class="plug-hero-sub" style="margin-top:10px;color:#6b7280;font-size:13px;">本页对应 26.13.79。小节标题里的 1.x / 26.11.x 是「这个功能哪版加的」，功能本身一直在用；已废弃的会明确标出来。</p>
     <h1>LinuxAPP 帮助中心</h1>
     <p>安装、配置、接口、App 用法，一页看完</p>
   </div>
@@ -200,7 +200,7 @@
 
 <section class="help-section" id="install">
 
-    <h2><span class="num">0</span>26.13.54 ~ 26.13.78 修了什么</h2>
+    <h2><span class="num">0</span>26.13.54 ~ 26.13.79 修了什么</h2>
     <p>这一轮都是「打完包才发现」的坑，记下来免得以后再踩：</p>
     <table class="help-table">
       <thead><tr><th>问题</th><th>原因</th><th>现在</th></tr></thead>
@@ -229,6 +229,12 @@
   <b>26.13.74：没勾协议，登录按钮点不动</b>
   <p>登录页勾选框是硬门禁：<code>btn-login</code> 默认 <code>disabled</code>，勾上才解除；点《用户协议》打开 <a href="terms.html" target="_blank" rel="noopener">官网协议页</a>，读完关掉再勾。
   原生 iOS 走同一套逻辑：勾选框在登录按钮正上方，点协议文字用系统浏览器打开，iOS 13 也支持（没用 iOS 14 才有的 <code>Link</code>）。</p>
+</div>
+
+<div class="callout">
+  <b>26.13.79：剩余时间只报一个单位</b>
+  <p>显示规则改了：够一天就只写「剩 32 天」，不足一天写「剩 5 小时」，不足一小时写「剩 12 分钟」——不再出现「32 天 23 小时」这种两段拼起来的写法。
+  签到权益、游戏内 <code>/qd</code> 面板、限时头衔倒计时统一走这一套，不会一处一种格式。</p>
 </div>
 
 <div class="callout">
@@ -263,7 +269,7 @@
 
     <p>正常启动时控制台会依次打出这几行（装了什么就出现什么，没装的那一项不会打）：</p>
 
-    <div class="code-block"><div>[LinuxAPP] Loading LinuxAPP v 26.13.78</div><div>[LinuxAPP] Enabling LinuxAPP v 26.13.78</div><div>[LinuxAPP] [联动] 已接上 AuthMe —— 用游戏密码登录</div><div>[LinuxAPP] [联动] 已接上 Vault 经济 —— 金币数据</div><div>[LinuxAPP] [联动] 已接上 PlayerPoints —— 点券数据</div><div>[LinuxAPP] [联动] 已接上 InTheNameOfLinux —— 封禁 / 解封</div><div>[LinuxAPP] [联动] 已接上 LinuxTeam 队伍（信息 / 建队 / 加入 / 退出 / 踢人 / 转让）</div><div>[LinuxAPP] [联动] 已接上 LinuxTitle 头衔（列表 / 佩戴）</div><div>[LinuxAPP] [联动] 已接上 ITNOL 禁言判定（App 里发聊天前会先查）</div><div>[LinuxAPP] [联动] 已接上 ITNOL 身份（只用来读身份，旧版本起不再要求 App 里二次验证）</div><div>[LinuxAPP] [联动] 已接上 ITNOL 举报（列表 / 提交 / 接受 / 驳回）</div><div>[LinuxAPP] [联动] 已接上 FakePlayerPlugin 假人（列表 / 召唤 / 移除）</div><div>[LinuxAPP] [联动] 已接上 XlandCore 身份（服主 / 副服主 / 市长 / 协管）</div><div>[LinuxAPP] [联动] 已接上 LinuxLink 1.24.0 —— 安卓客户端发的消息会进公屏，标「FS1安卓端」</div><div>[LinuxAPP] 接口已启动：http://0.0.0.0:49282/api/health（明文直连，手机里填 http://服务器IP:49282 就能用）</div><div>[LinuxAPP] LinuxAPP 已启用 —— 手机 App 接口就绪（AuthMe 登录：是，金币：是，点券：是，封禁：是，队伍：是，头衔：是）</div><div>[LinuxAPP] 聊天通道已开启 —— 游戏里说话会同步到 App，App 发的消息带 [LinuxAPP]  前缀广播进游戏</div><div>[LinuxAPP] 二次身份验证：关闭（旧版本起整套去掉，登录成功直接进主界面）</div><div>[LinuxAPP] 命令控制台 / su 名单：[Linux582021, fs1]（不在名单里的管理员只能封禁 / 惩罚 / 处理举报 / 管假人）</div></div>
+    <div class="code-block"><div>[LinuxAPP] Loading LinuxAPP v 26.13.79</div><div>[LinuxAPP] Enabling LinuxAPP v 26.13.79</div><div>[LinuxAPP] [联动] 已接上 AuthMe —— 用游戏密码登录</div><div>[LinuxAPP] [联动] 已接上 Vault 经济 —— 金币数据</div><div>[LinuxAPP] [联动] 已接上 PlayerPoints —— 点券数据</div><div>[LinuxAPP] [联动] 已接上 InTheNameOfLinux —— 封禁 / 解封</div><div>[LinuxAPP] [联动] 已接上 LinuxTeam 队伍（信息 / 建队 / 加入 / 退出 / 踢人 / 转让）</div><div>[LinuxAPP] [联动] 已接上 LinuxTitle 头衔（列表 / 佩戴）</div><div>[LinuxAPP] [联动] 已接上 ITNOL 禁言判定（App 里发聊天前会先查）</div><div>[LinuxAPP] [联动] 已接上 ITNOL 身份（只用来读身份，旧版本起不再要求 App 里二次验证）</div><div>[LinuxAPP] [联动] 已接上 ITNOL 举报（列表 / 提交 / 接受 / 驳回）</div><div>[LinuxAPP] [联动] 已接上 FakePlayerPlugin 假人（列表 / 召唤 / 移除）</div><div>[LinuxAPP] [联动] 已接上 XlandCore 身份（服主 / 副服主 / 市长 / 协管）</div><div>[LinuxAPP] [联动] 已接上 LinuxLink 1.24.0 —— 安卓客户端发的消息会进公屏，标「FS1安卓端」</div><div>[LinuxAPP] 接口已启动：http://0.0.0.0:49282/api/health（明文直连，手机里填 http://服务器IP:49282 就能用）</div><div>[LinuxAPP] LinuxAPP 已启用 —— 手机 App 接口就绪（AuthMe 登录：是，金币：是，点券：是，封禁：是，队伍：是，头衔：是）</div><div>[LinuxAPP] 聊天通道已开启 —— 游戏里说话会同步到 App，App 发的消息带 [LinuxAPP]  前缀广播进游戏</div><div>[LinuxAPP] 二次身份验证：关闭（旧版本起整套去掉，登录成功直接进主界面）</div><div>[LinuxAPP] 命令控制台 / su 名单：[Linux582021, fs1]（不在名单里的管理员只能封禁 / 惩罚 / 处理举报 / 管假人）</div></div>
 
     <p>哪一行结尾写的是「未检测到」，就是对应的插件没装、没启用或者版本不认识。那一项在 App 里会显示成 <code>—</code>，其余功能照常，不用为了一行日志去折腾服务器。</p>
 
@@ -550,9 +556,9 @@
           <tr><th>平台</th><th>文件</th><th>怎么装</th></tr>
         </thead>
         <tbody>
-          <tr><td>安卓</td><td><code>Linalux-26.13.78-android.apk</code>（约 3.9 MB）</td><td>传到手机点开装；系统提示「未知来源」时给浏览器一次安装权限</td></tr>
-          <tr><td>iOS</td><td><code>LinuxAPP-26.13.78-ios-native-unsigned.ipa</code>（约 3.4 MB）</td><td>电脑装 <a href="https://sideloadly.io/" target="_blank" rel="noopener">Sideloadly</a>，插上 iPhone，把 ipa 拖进去、填 Apple ID、点 Start</td></tr>
-          <tr><td>iOS 12</td><td><code>Linalux-26.13.78-ios12-unsigned.ipa</code>（约 16.0 MB）</td><td>给停在 iOS 12 的老机器用，同样是未签名包，Sideloadly 重签后安装</td></tr>
+          <tr><td>安卓</td><td><code>Linalux-26.13.79-android.apk</code>（约 3.9 MB）</td><td>传到手机点开装；系统提示「未知来源」时给浏览器一次安装权限</td></tr>
+          <tr><td>iOS</td><td><code>LinuxAPP-26.13.79-ios-native-unsigned.ipa</code>（约 3.4 MB）</td><td>电脑装 <a href="https://sideloadly.io/" target="_blank" rel="noopener">Sideloadly</a>，插上 iPhone，把 ipa 拖进去、填 Apple ID、点 Start</td></tr>
+          <tr><td>iOS 12</td><td><code>Linalux-26.13.79-ios12-unsigned.ipa</code>（约 16.0 MB）</td><td>给停在 iOS 12 的老机器用，同样是未签名包，Sideloadly 重签后安装</td></tr>
         </tbody>
       </table>
     </div>
@@ -684,7 +690,15 @@
   </section>
 
 <section class="help-section" id="whatsnew">
-    <h2><span class="num">7</span>26.13.78 更新说明</h2>
+    <h2><span class="num">7</span>26.13.79 更新说明</h2>
+    <p>26.13.79 只改一件事：<b>剩余时间只报一个单位</b>，看着更干脆。</p>
+    <ul>
+      <li><b>规则</b>：够一天 → 「剩 32 天」；不足一天 → 「剩 5 小时」；不足一小时 → 「剩 12 分钟」。不再输出「32 天 23 小时」这种复合写法。</li>
+      <li><b>同一套规则</b>：签到页的自动签到 / 双倍奖励、游戏内 <code>/qd</code> 签到面板、限时头衔的「⏳ 剩 N 天」都由服务端算（LinuxSignIn 1.2.4、LinuxTitle 26.11.9），网页版与原生版在服务端只给秒数时也按同样规则兜底换算。</li>
+      <li><b>服务端配套</b>：LinuxSignIn 1.2.4、LinuxTitle 26.11.9，其余不变（LinuxAPP 26.13.79、LinuxShop 26.12.12、PointsShop 1.0.2）。</li>
+      <li><b>版本号</b>：三端统一 26.13.79，服务端插件同步 26.13.79。</li>
+    </ul>
+    <h3>26.13.78：权益剩余时间 + 按钮尺寸统一</h3>
     <p>26.13.78 是小修版：让<b>权益剩余时间</b>真正显示出来，按钮尺寸统一，商店的限购记录改成读文件。</p>
     <ul>
       <li><b>权益剩余时间</b>：签到卡片的「自动签到」「双倍奖励」现在直接显示还剩多久（例如「剩 32 天 23 小时」），以前只有亮 / 灰；服务端多给 <code>auto_left_text</code> / <code>double_left_text</code> 两个字段，老服务端只有秒数时 App 自己换算，不会空着。</li>
@@ -1361,7 +1375,7 @@
     <div class="footer-brand">LinuxAPP 帮助</div>
     <p>安装、配置、接口、App 用法，一页看完</p>
     <p style="margin-top: 16px; font-size: 13px;">
-      v 26.13.78 · Android / iOS · Made with ♥ by Linux582021
+      v 26.13.79 · Android / iOS · Made with ♥ by Linux582021
     </p>
     <p style="margin-top: 12px;">
 <a href="index.html">← 插件列表</a>
