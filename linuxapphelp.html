@@ -166,8 +166,8 @@
 
 <section class="page-hero">
   <div class="container">
-    <span class="plug-hero-ver">26.13.89 · Android / iOS</span>
-    <p class="plug-hero-sub" style="margin-top:10px;color:#6b7280;font-size:13px;">本页对应 26.13.89。小节标题里的 1.x / 26.11.x 是「这个功能哪版加的」，功能本身一直在用；已废弃的会明确标出来。</p>
+    <span class="plug-hero-ver">26.13.90 · Android / iOS</span>
+    <p class="plug-hero-sub" style="margin-top:10px;color:#6b7280;font-size:13px;">本页对应 26.13.90。小节标题里的 1.x / 26.11.x 是「这个功能哪版加的」，功能本身一直在用；已废弃的会明确标出来。</p>
     <h1>LinuxAPP 帮助中心</h1>
     <p>安装、配置、接口、App 用法，一页看完</p>
   </div>
@@ -200,7 +200,7 @@
 
 <section class="help-section" id="install">
 
-    <h2><span class="num">0</span>26.13.54 ~ 26.13.89 修了什么</h2>
+    <h2><span class="num">0</span>26.13.54 ~ 26.13.90 修了什么</h2>
     <p>这一轮都是「打完包才发现」的坑，记下来免得以后再踩：</p>
     <table class="help-table">
       <thead><tr><th>问题</th><th>原因</th><th>现在</th></tr></thead>
@@ -233,7 +233,12 @@
 
 <div class="callout">
   <b>26.13.87：旧版 App 连不上了</b>
-  <p>重启服务端后，低于 26.13.80 的 App 会提示「需要升级 App」并拒绝登录，已经登录的也会被踢下线 —— 这不是故障，是故意的。请到 <a href="https://nalxer.top/download.html">官网下载页</a> 装 26.13.89。服务端配置在 <code>plugins/LinuxAPP/config.yml</code> 的 <code>app:</code> 段（<code>enforce-version</code> / <code>min-version</code> / <code>download-url</code>）。</p>
+  <p>重启服务端后，低于 26.13.80 的 App 会提示「需要升级 App」并拒绝登录，已经登录的也会被踢下线 —— 这不是故障，是故意的。请到 <a href="https://nalxer.top/download.html">官网下载页</a> 装 26.13.90。服务端配置在 <code>plugins/LinuxAPP/config.yml</code> 的 <code>app:</code> 段（<code>enforce-version</code> / <code>min-version</code> / <code>download-url</code>）。</p>
+</div>
+
+<div class="callout">
+  <b>26.13.90：禁入世界 + 玩家充值</b>
+  <p>管理页新增「禁入世界」处罚：<code>/linux banworld 玩家 世界 [时间]</code>（世界可填 粘液世界 / 纯净世界 / hub / 迷失之境，不填时间就是永久），玩家只要传送、进入被禁世界（含 tpa、res tp、插件切换世界等）就会被立刻遣返主城并全屏提示；App 管理页的玩家详情页也能直接发这个处罚。玩家详情页还新增了给玩家充值金币 / 点券的入口（后台执行 <code>eco give</code> / <code>p give</code>，成功后游戏内广播）。配套服务端：LinuxAPP 26.13.90、InTheNameOfLinux 26.11.18、PointsShop 1.0.3（点卷商店商品改为 yml 可编辑，支持开关与限购，新增隐藏商品「签到元旦限定礼包」：200 点券，每人限购 2 个）。</p>
 </div>
 
 <div class="callout">
@@ -576,9 +581,9 @@
           <tr><th>平台</th><th>文件</th><th>怎么装</th></tr>
         </thead>
         <tbody>
-          <tr><td>安卓</td><td><code>Linalux-26.13.89-android.apk</code>（约 4.0 MB）</td><td>传到手机点开装；系统提示「未知来源」时给浏览器一次安装权限</td></tr>
-          <tr><td>iOS</td><td><code>LinuxAPP-26.13.89-ios-native-unsigned.ipa</code>（约 3.5 MB）</td><td>电脑装 <a href="https://sideloadly.io/" target="_blank" rel="noopener">Sideloadly</a>，插上 iPhone，把 ipa 拖进去、填 Apple ID、点 Start</td></tr>
-          <tr><td>iOS 12</td><td><code>Linalux-26.13.89-ios12-unsigned.ipa</code>（约 16.0 MB）</td><td>给停在 iOS 12 的老机器用，同样是未签名包，Sideloadly 重签后安装</td></tr>
+          <tr><td>安卓</td><td><code>Linalux-26.13.90-android.apk</code>（约 4.0 MB）</td><td>传到手机点开装；系统提示「未知来源」时给浏览器一次安装权限</td></tr>
+          <tr><td>iOS</td><td><code>LinuxAPP-26.13.90-ios-native-unsigned.ipa</code>（约 3.5 MB）</td><td>电脑装 <a href="https://sideloadly.io/" target="_blank" rel="noopener">Sideloadly</a>，插上 iPhone，把 ipa 拖进去、填 Apple ID、点 Start</td></tr>
+          <tr><td>iOS 12</td><td><code>Linalux-26.13.90-ios12-unsigned.ipa</code>（约 16.0 MB）</td><td>给停在 iOS 12 的老机器用，同样是未签名包，Sideloadly 重签后安装</td></tr>
         </tbody>
       </table>
     </div>
@@ -1430,7 +1435,7 @@
     <div class="footer-brand">LinuxAPP 帮助</div>
     <p>安装、配置、接口、App 用法，一页看完</p>
     <p style="margin-top: 16px; font-size: 13px;">
-      v 26.13.89 · Android / iOS · Made with ♥ by Linux582021
+      v 26.13.90 · Android / iOS · Made with ♥ by Linux582021
     </p>
     <p style="margin-top: 12px;">
 <a href="index.html">← 插件列表</a>
